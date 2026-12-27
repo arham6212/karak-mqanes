@@ -8,6 +8,7 @@ import {
 } from "@/lib/types";
 import { Price, branchHours, branchName, useArabic } from "./Language";
 import { Wordmark } from "./NavbarAndDrawer";
+import { burgerRecipes } from "./burger/motion";
 import { prepareBurger } from "./burger/stage";
 
 const categories = [
@@ -21,7 +22,6 @@ const categories = [
 
 export type MenuTab = "favourites" | (typeof categories)[number][0];
 const favourites = ["chapati-keema", "karak-tea", "beef-burger", "shakshooka-sahan"];
-const warmBurger = () => { void prepareBurger().catch(() => {}); };
 
 type Pricing = { priceTier: PriceTier; onChangeTier: (tier: PriceTier) => void };
 
@@ -71,23 +71,26 @@ export default function HomeSections({
             </div>
           )}
           <div className="menu-grid">
-            {visibleItems.map((item) => (
-              <button type="button" key={item.id} onClick={() => onSelectItem(item)} className="menu-card" aria-haspopup="dialog"
-                onPointerEnter={item.id === "beef-burger" ? warmBurger : undefined}
-                onFocus={item.id === "beef-burger" ? warmBurger : undefined}>
-                <img src={item.image} alt="" loading="lazy" width={600} height={450} />
-                {item.id === "beef-burger" && (
-                  <span className="burger-play"><Play fill="currentColor" size={15} />
-                    <span className="sr-only">{ar ? "شاهد التحضير" : "Watch it come together"}</span>
+            {visibleItems.map((item) => {
+              const recipe = burgerRecipes.get(item.id);
+              const warmBurger = recipe && (() => { void prepareBurger(recipe).catch(() => {}); });
+              return (
+                <button type="button" key={item.id} onClick={() => onSelectItem(item)} className="menu-card" aria-haspopup="dialog"
+                  onPointerEnter={warmBurger} onFocus={warmBurger}>
+                  <img src={item.image} alt="" loading="lazy" width={600} height={450} />
+                  {recipe && (
+                    <span className="burger-play"><Play fill="currentColor" size={15} />
+                      <span className="sr-only">{ar ? "شاهد التحضير" : "Watch it come together"}</span>
+                    </span>
+                  )}
+                  <span className="menu-card-copy">
+                    <strong>{ar ? item.nameAr : item.name}</strong>
+                    <span className="menu-card-price"><Price value={getDisplayPrice(item, priceTier)} /></span>
                   </span>
-                )}
-                <span className="menu-card-copy">
-                  <strong>{ar ? item.nameAr : item.name}</strong>
-                  <span className="menu-card-price"><Price value={getDisplayPrice(item, priceTier)} /></span>
-                </span>
-                <span className="secondary-name" lang={ar ? "en" : "ar"}>{ar ? item.name : item.nameAr}</span>
-              </button>
-            ))}
+                  <span className="secondary-name" lang={ar ? "en" : "ar"}>{ar ? item.name : item.nameAr}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

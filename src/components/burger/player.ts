@@ -1,4 +1,4 @@
-import { clamp, duration, ease, frameAt, mix, revealTime, type Frame } from "./motion";
+import { clamp, duration, ease, frameAt, mix, revealTime, type BurgerRecipe, type Frame } from "./motion";
 import { drawStage, drawCover } from "./stage";
 import type { Renderer } from "./surfaces";
 
@@ -29,6 +29,7 @@ function captions(root: HTMLElement) {
 
 export function playStory(
   root: HTMLElement,
+  recipe: BurgerRecipe,
   images: HTMLImageElement[],
   renderer: Renderer,
   status: (mode: Playback) => void,
@@ -82,7 +83,7 @@ export function playStory(
     const destination = details ? 1 : 0;
     sheetProgress = reduced ? destination : mix(sheetProgress, destination, 1 - Math.exp(-dt * 9));
     if (Math.abs(sheetProgress - destination) < 0.001) sheetProgress = destination;
-    const frame = frameAt(current, w, h, sheetHeight, sheetProgress);
+    const frame = frameAt(current, w, h, sheetHeight, sheetProgress, recipe);
     drawStage(stage, images, frame);
     renderer.draw(frame);
     if (frame.slide || coverVisible) drawCover(cover, images, frame);

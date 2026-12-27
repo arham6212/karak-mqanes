@@ -14,37 +14,32 @@ import {
   X,
 } from "lucide-react";
 import { Price, useArabic } from "../Language";
-import { duration, textureRect, type Piece } from "./motion";
+import type { HomeMenuItem } from "@/lib/types";
+import { duration, type BurgerRecipe, type Layer } from "./motion";
 import { playStory, type Playback } from "./player";
 import { prepareBurger } from "./stage";
 import { Quantity, total, type Basket } from "./Basket";
 import "./story.css";
 
 interface StoryProps {
+  item: HomeMenuItem;
+  recipe: BurgerRecipe;
   basket: Basket;
   onClose: () => void;
   onViewBasket: () => void;
   onUnavailable: () => void;
 }
 
-const layers = [
-  ["bun", "Sesame bun", "خبز بالسمسم"],
-  ["sauce", "House sauce", "صلصة مقانيص"],
-  ["lettuce", "Crisp lettuce", "خس طازج"],
-  ["tomato", "Tomato", "طماطم"],
-  ["cheddar", "Cheddar", "جبنة شيدر"],
-  ["beef", "Grilled beef", "لحم مشوي"],
-] as const;
-
 // Use the same atlas crops as the animated meshes for the menu thumbnails.
-function Ingredient({ id }: { id: Piece }) {
-  const [left, top, w, h] = textureRect(id);
+function Ingredient({ atlas, crop }: { atlas: string; crop: Layer["crop"] }) {
+  const [left, top, w, h] = crop;
   return (
     <span
       className="ingredient-image"
       aria-hidden="true"
       style={{
         aspectRatio: w + "/" + h,
+        backgroundImage: `url("${atlas}")`,
         backgroundSize: 102400 / w + "% " + 204800 / h + "%",
         backgroundPosition: (left / (1024 - w)) * 100 + "% " + (top / (2048 - h)) * 100 + "%",
       }}
@@ -52,9 +47,10 @@ function Ingredient({ id }: { id: Piece }) {
   );
 }
 
-export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailable }: StoryProps) {
+export default function BurgerStory({ item, recipe, basket, onClose, onViewBasket, onUnavailable }: StoryProps) {
   const ar = useArabic();
-  const { item, count, update } = basket;
+  const { count, counts, update } = basket;
+  const layers = recipe.layers.slice(1).reverse();
   const root = useRef<HTMLDivElement>(null);
   const player = useRef<ReturnType<typeof playStory> | null>(null);
   const [state, setState] = useState<Playback>("loading");
@@ -77,16 +73,16 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
       }
     : { playing: "Pause", finished: "Replay", paused: "Play", layers: "Play", loading: "Loading…" };
   const inspecting = state === "layers";
-  const prepTime = ar ? item.time.replace(/mins?/, "دقائق") : item.time;
+  const prepTime = ar ? item.time.replace(/mins?/, parseInt(item.time) > 10 ? "دقيقة" : "دقائق") : item.time;
 
   useEffect(() => {
     let disposed = false;
-    Promise.all([prepareBurger(), import("./surfaces")])
+    Promise.all([prepareBurger(recipe), import("./surfaces")])
       .then(([images, { createRenderer }]) => {
         if (disposed) return;
         const scene = root.current!;
         const renderer = createRenderer(scene.querySelectorAll("canvas")[1], images[1]);
-        player.current = playStory(scene, images, renderer, setState, showDetails);
+        player.current = playStory(scene, recipe, images, renderer, setState, showDetails);
       })
       .catch(() => {
         if (!disposed) onUnavailable();
@@ -96,7 +92,7 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
       player.current?.destroy();
       player.current = null;
     };
-  }, [onUnavailable]);
+  }, [recipe, onUnavailable]);
 
   useEffect(() => {
     // Opening or closing the panel makes the originating control inert.
@@ -112,7 +108,7 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
   }, [added]);
 
   function addToBasket(event: React.MouseEvent<HTMLButtonElement>) {
-    update(count + quantity);
+    update(item.id, (counts[item.id] ?? 0) + quantity);
     setAdded(true);
     setQuantity(1);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -149,7 +145,7 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
         <canvas />
         <canvas />
         <canvas />
-        {layers.map(([id, en, arabic]) => (
+        {layers.map(({ id, label: [en, arabic] }) => (
           <div className="burger-note" key={id}>
             <span dir={ar ? "rtl" : "ltr"}>{ar ? arabic : en}</span>
           </div>
@@ -191,8 +187,8 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
           <X size={21} />
         </button>
       </div>
-      <div className="burger-caption" inert={details}>
-        <div className="burger-kicker">{ar ? "الأكثر طلباً" : item.tag}</div>
+      <div className="burger-caption" data-long-title={subtitle.length > 1} inert={details}>
+        <div className="burger-kicker">{ar ? (item.tag === "Popular" ? "من المفضّلات" : "الأكثر طلباً") : item.tag}</div>
         <h2>
           {title} <em>{subtitle.join(" ")}</em>
         </h2>
@@ -245,7 +241,7 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
           className="burger-more"
           disabled={!ready}
           aria-expanded={details}
-          aria-controls="beef-details"
+          aria-controls={item.id + "-details"}
           onClick={() => player.current?.setDetails(true)}
         >
           {finished ? (ar ? "مرّر للتفاصيل" : "Scroll for details") : ar ? "التفاصيل" : "Details"}
@@ -259,7 +255,7 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
       )}
       <section
         className="burger-sheet"
-        id="beef-details"
+        id={item.id + "-details"}
         inert={!details}
         aria-label={ar ? "تفاصيل المنتج" : "Product details"}
       >
@@ -284,10 +280,10 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
             <p>{ar ? item.descriptionAr : item.description}</p>
           </div>
           <ul className="burger-ingredients" aria-label={ar ? "المكونات" : "Ingredients"}>
-            {layers.map(([id, en, arabic]) => (
+            {layers.map(({ id, crop, label: [en, arabic] }) => (
               <li key={id}>
                 <div>
-                  <Ingredient id={id} />
+                  <Ingredient atlas={recipe.atlas} crop={crop} />
                 </div>
                 <span>{ar ? arabic : en}</span>
               </li>

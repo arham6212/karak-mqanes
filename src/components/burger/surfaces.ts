@@ -1,4 +1,4 @@
-import { names, textureRect, type Frame, type Surface } from "./motion";
+import type { Frame, Surface } from "./motion";
 
 // Project the food textures onto curved relief meshes. The near edge of
 // each bun moves independently of its silhouette as the camera turns.
@@ -125,7 +125,7 @@ export function createRenderer(canvas: HTMLCanvasElement, atlas: HTMLImageElemen
     gl.uniform2f(material.screen, w, h);
     for (const part of pieces) {
       if (part.w < 0.1 || part.y < -part.h) continue;
-      const [left, top, width, height] = textureRect(part.id);
+      const [left, top, width, height] = part.crop;
       gl.uniform4f(
         material.crop,
         left / atlas.width,
@@ -157,21 +157,12 @@ export function createRenderer(canvas: HTMLCanvasElement, atlas: HTMLImageElemen
 // trajectories, handoffs, timing and controls, with simpler surface lighting.
 function fallback(canvas: HTMLCanvasElement, atlas: HTMLImageElement): Renderer {
   const ctx = canvas.getContext("2d")!;
-  const tiles = names.map((name) => {
-    const [sx, sy, w, h] = textureRect(name);
-    const tile = document.createElement("canvas");
-    tile.width = w;
-    tile.height = h;
-    const cx = tile.getContext("2d")!;
-    cx.drawImage(atlas, sx, sy, w, h, 0, 0, w, h);
-    return tile;
-  });
-  function piece(p: Surface, i: number) {
+  function piece(p: Surface) {
     if (!p.w) return;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.roll);
-    ctx.drawImage(tiles[i], -p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.drawImage(atlas, ...p.crop, -p.w / 2, -p.h / 2, p.w, p.h);
     ctx.restore();
   }
   return {

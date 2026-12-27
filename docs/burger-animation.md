@@ -1,6 +1,6 @@
-# Karak Mqanes · Beef Burger
+# Karak Mqanes · Beef Burger and Magnum Chicken Burger
 
-Run `npm run dev`, open `/#burgers` and click **Beef Burger**. The same card appears in the homepage favourites. The showcase follows the Ember & Bun brief in the cinematic-scroll-websites skill, with custom food, branding, packaging and controls.
+Run `npm run dev`, open `/#burgers` and select **Beef Burger** or **Magnum Chicken Burger**. Both cards have a play icon. You can also open either burger from search. The Beef Burger also appears in the homepage favourites.
 
 ## Demo
 
@@ -8,7 +8,7 @@ Run `npm run dev`, open `/#burgers` and click **Beef Burger**. The same card app
 - Choose **Layers** to pause at the six labelled ingredients. **Resume** continues from that point.
 - Once the box has closed, scroll down, swipe up, press **Page Down** or select **Scroll for details**. The **Details** shortcut also opens the product sheet during playback.
 - The scene reframes above the product sheet. Its ingredient photos use the same texture as the animation. On short screens the sheet prioritizes the product description and purchase controls. **Back to animation** or **Page Up** restores the full scene.
-- Pick a quantity and choose **Add to basket**. The bag icon opens the basket. Changes persist on this browser when local storage is available. Only the Beef Burger is enabled for this prototype. The existing telephone and Talabat links remain separate ordering channels. Neither receives the basket automatically.
+- Pick a quantity and choose **Add to basket**. The bag icon shows the combined count. Open the basket to change each burger's quantity separately. Changes persist on this browser when local storage is available. The telephone and Talabat links remain separate ordering channels. Neither receives the basket automatically.
 - With reduced motion enabled, the showcase opens paused on the labelled layers. The product sheet and quantity controls remain available.
 
 ## Art direction
@@ -17,8 +17,8 @@ The 16-second scene uses a reversible clock. Curved WebGL meshes carry the food 
 
 | Time | Action |
 | --- | --- |
-| 0–3.5 s | The bottom bun, seared patty, cheddar, tomatoes and lettuce land in sequence. The cheese bends at the edges after contact. |
-| 3–7 s | A branded squeeze bottle dispenses house sauce. The top bun follows. |
+| 0–3.5 s | The base lands. Beef gets a seared patty, cheddar, tomatoes and lettuce. Magnum gets mayonnaise, slaw, pickles and fried chicken. |
+| 3–7 s | A branded squeeze bottle dispenses house sauce or Magnum sauce. The top bun follows. |
 | 7–12 s | The burger separates into labelled layers and closes. |
 | 12–16 s | The tray slides under the burger. It settles inside, then the branded lid closes. |
 
@@ -26,13 +26,30 @@ The price, preparation time, description, menu thumbnail and logos come from the
 
 ## Verification
 
-Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample the motion at 120 Hz and check the product sheet framing across eight desktop, tablet and phone layouts. Run `npm run build` for the production bundle.
+Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample both animations at 120 Hz and check the product sheet framing across eight desktop, tablet and phone layouts. Run `npm run build` for the production bundle.
 
 ## Artwork and generation prompts
 
-Four outputs from the built-in image generation tool are packed into three WebP assets. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts. The [black](../public/brand/logos/logo-new-black.png) and [white](../public/brand/logos/logo-new-white.png) marks are applied in the renderer.
+The built-in image generation tool supplied the two ingredient sheets, box and stage. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts. The [black](../public/brand/logos/logo-new-black.png) and [white](../public/brand/logos/logo-new-white.png) marks are applied in the renderer.
 
-### [Ingredient texture](../public/burger-story/ingredients.webp)
+### [Magnum Chicken Burger texture](../public/burger-story/magnum-chicken.webp)
+
+The [menu photo](../public/menu/magnum-chicken-burger.webp) and [Beef Burger texture](../public/burger-story/ingredients.webp) were the two references for the prompt below. The transparent result was encoded as a 1024 × 2048 WebP. [The recipe](../src/components/burger/motion.ts) provides the crops for both the animated layers and the ingredient thumbnails.
+
+Create a transparent ingredient texture sheet for a premium food commercial. Image 1 is the restaurant's Magnum Chicken Burger, the reference for the food, colours, ingredients and proportions. Image 2 is a technical reference ONLY for the isolated cutout layout, camera angle, details and lighting. Replace every food item from image 2 with the ingredients from image 1. No sesame, no lettuce leaves, no tomato, no beef and no cheese.
+
+Portrait 1:2 tall canvas, real transparent background. EXACTLY SEVEN separate horizontal rows, each a photorealistic isolated cutout of ONE flat layer of the burger. Make every layer very wide, about 88% of image width, centered, with generous fully transparent horizontal gaps separating the rows. Each layer lies flat, parallel to the ground, seen straight from the FRONT, low almost horizontal camera, 6 degrees above, long 100mm lens, consistent perspective. All layers sharply in focus. Soft warm diffused light from upper left with subtle rim light. Natural texture, realistic edges, delicious and freshly prepared. Top to bottom:
+1. Top half of a plain golden honey brown buttery brioche bun. Soft smooth low dome, delicate natural wrinkles, soft satin sheen, gently toasted crust, flat level bottom, absolutely NO seeds.
+2. A very thin wide flat spread of glossy orange amber Magnum sauce by itself, gently rippled pooling edges with a couple of small rounded drips along its front edge, like a sauce spread on a burger. No food underneath.
+3. One substantial crispy fried chicken breast fillet, wide and thick, irregular crunchy craggy hand-breaded edges, golden-brown with a light coating of the rich orange Magnum glaze from the reference, appetizing highlights and lots of visible crispy flaky ridges. Chicken alone, no vegetables.
+4. Three green crinkle-cut dill pickle coins side by side slightly overlapping horizontally, laid flat in a single thin wide row. Dark green ridged skin and olive green translucent centers, viewed nearly edge-on.
+5. A wide thin layer of fresh shredded slaw, tangled slender ribbons of purple cabbage and pale green cabbage with thin carrot shreds. An airy colourful bed of slaw like in the reference, slightly uneven and natural.
+6. One very thin wide horizontal spread of smooth ivory white mayonnaise by itself, softly wavy edges. No bread under it.
+7. Lower half of that very same seedless brioche bun by itself, flat toasted golden cut face up with tiny warm bread pores and caramel brown bottom edge.
+
+All seven pieces completely separate, centered vertically one directly above another. No intersecting edges, no shadows on the background, no floating crumbs or other objects, no boards, no labels, no text.
+
+### [Beef Burger texture](../public/burger-story/ingredients.webp)
 
 The texture combines two shoots in a 1024 × 2048 atlas. Both bun halves, beef and cheddar use the [menu photograph](../public/menu/beef-burger.webp) as a reference. Each has an independent crop, mesh and motion track.
 

@@ -49,7 +49,7 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
   return (
     <ArabicContext.Provider value={ar}>
       <NavbarAndDrawer
-        basketCount={basket?.count ?? 0}
+        basketCount={basket.count}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenOrderModal={startOrder}
         onExplore={explore}

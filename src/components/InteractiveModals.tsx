@@ -9,6 +9,7 @@ import {
 import { Price, branchHours, branchName, useArabic } from "./Language";
 import { TierToggle } from "./HomeSections";
 import BurgerStory from "./burger/BurgerStory";
+import { burgerRecipes } from "./burger/motion";
 import { BasketLine, type Basket } from "./burger/Basket";
 
 interface ModalProps {
@@ -59,17 +60,21 @@ export function ItemDetailModal({ item, priceTier, onChangeTier, onClose, onJump
   onChangeTier: (tier: PriceTier) => void;
   onClose: () => void;
   onJumpToBranches: () => void;
-  basket: Basket | null;
+  basket: Basket;
   onViewBasket: () => void;
 }) {
   const ar = useArabic();
   const name = ar ? item?.nameAr : item?.name;
+  const recipe = item && burgerRecipes.get(item.id);
   const [failed, setFailed] = useState(false);
   const unavailable = useCallback(() => setFailed(true), []);
-  if (basket && item?.id === basket.item.id && !failed) {
+  useEffect(() => {
+    if (!item) setFailed(false);
+  }, [item]);
+  if (item && recipe && !failed) {
     return (
       <ModalShell open cinematic label={name!} onClose={onClose}>
-        <BurgerStory basket={basket} onClose={onClose} onUnavailable={unavailable}
+        <BurgerStory item={item} recipe={recipe} basket={basket} onClose={onClose} onUnavailable={unavailable}
           onViewBasket={() => { onClose(); onViewBasket(); }} />
       </ModalShell>
     );
@@ -165,10 +170,10 @@ export function SearchModal({ open, onClose, items, branches, priceTier, onSelec
 
 export function OrderConciergeModal({ open, onClose, signatureBranches, basket }: ModalProps & {
   signatureBranches: BranchItem[];
-  basket: Basket | null;
+  basket: Basket;
 }) {
   const ar = useArabic();
-  const title = basket?.count ? (ar ? "سلتك" : "Your basket") : ar ? "اطلب من مقانيص" : "Order from Karak Mqanes";
+  const title = basket.count ? (ar ? "سلتك" : "Your basket") : ar ? "اطلب من مقانيص" : "Order from Karak Mqanes";
   return (
     <ModalShell open={open} onClose={onClose} label={title}>
       <div className="modal-body">
@@ -176,8 +181,8 @@ export function OrderConciergeModal({ open, onClose, signatureBranches, basket }
           <h2>{title}</h2>
           <CloseButton label={ar ? "إغلاق خيارات الطلب" : "Close order options"} onClose={onClose} />
         </div>
-        {basket?.count ? <>
-          <BasketLine basket={basket} />
+        {basket.count ? <>
+          {basket.lines.map((item) => <BasketLine key={item.id} item={item} basket={basket} />)}
           <p>{ar ? "اتصل لتأكيد طلبك أو اختر الأصناف من جديد في تطبيق طلبات للتوصيل." : "Call to place your order, or select your items again on Talabat for delivery."}</p>
         </> : <p>{ar ? "اطلب التوصيل عبر طلبات، أو اتصل بنا للاستلام وطلبات الجمعات." : "Choose delivery through Talabat or call us for pickup and gathering orders."}</p>}
         <div className="order-actions">

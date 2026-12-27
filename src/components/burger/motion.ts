@@ -8,20 +8,55 @@ export function ease(x: number, from: number, to: number) {
   return u * u * (3 - 2 * u);
 }
 
-export const names = ["base", "beef", "cheddar", "tomato", "lettuce", "sauce", "bun"] as const;
-export type Piece = (typeof names)[number];
-
-const parts = {
-  // Atlas crop, stacked and floating heights, size (burger widths), entrance and landing.
-  base: [68, 1650, 890, 309, 0.103, 0.103, 0.94, 0.22, 0, 0.53],
-  beef: [73, 1320, 875, 299, 0.244, 0.438, 1.025, 0.225, 0.49, 1.24],
-  cheddar: [61, 1024, 894, 269, 0.309, 0.739, 1.003, 0.181, 1.3, 2.04],
-  tomato: [40, 850, 932, 155, 0.369, 0.977, 0.949, 0.125, 2.0, 2.75],
-  lettuce: [32, 609, 964, 214, 0.442, 1.212, 1.035, 0.187, 2.68, 3.48],
-  sauce: [34, 440, 945, 132, 0.503, 1.45, 0.911, 0.113, 0, 0],
-  bun: [72, 8, 881, 400, 0.693, 1.824, 0.98, 0.376, 5.94, 6.74],
+export type Layer = {
+  id: string;
+  label: [en: string, ar: string];
+  crop: [left: number, top: number, width: number, height: number];
+  // Heights and sizes in burger widths, times in seconds.
+  pose: [resting: number, floating: number, width: number, height: number, enter: number, land: number];
 };
-export const textureRect = (id: Piece) => parts[id].slice(0, 4);
+
+export type BurgerRecipe = {
+  atlas: string;
+  garnish: "onion-ring" | "pickle";
+  sauceColors: [string, string, string, string];
+  layers: Layer[]; // Bottom to top. The two bun halves share one label.
+};
+
+const beef: BurgerRecipe = {
+  atlas: "/burger-story/ingredients.webp",
+  garnish: "onion-ring",
+  sauceColors: ["#a05834", "#d88e63", "#edaf87", "#f6cda8"],
+  layers: [
+    { id: "base", label: ["", ""], crop: [68, 1650, 890, 309], pose: [0.103, 0.103, 0.94, 0.22, 0, 0.53] },
+    { id: "beef", label: ["Grilled beef", "لحم مشوي"], crop: [73, 1320, 875, 299], pose: [0.244, 0.438, 1.025, 0.225, 0.49, 1.24] },
+    { id: "cheddar", label: ["Cheddar", "جبنة شيدر"], crop: [61, 1024, 894, 269], pose: [0.309, 0.739, 1.003, 0.181, 1.3, 2.04] },
+    { id: "tomato", label: ["Tomato", "طماطم"], crop: [40, 850, 932, 155], pose: [0.369, 0.977, 0.949, 0.125, 2, 2.75] },
+    { id: "lettuce", label: ["Crisp lettuce", "خس طازج"], crop: [32, 609, 964, 214], pose: [0.442, 1.212, 1.035, 0.187, 2.68, 3.48] },
+    { id: "sauce", label: ["House sauce", "صلصة مقانيص"], crop: [34, 440, 945, 132], pose: [0.503, 1.45, 0.911, 0.113, 0, 0] },
+    { id: "bun", label: ["Sesame bun", "خبز بالسمسم"], crop: [72, 8, 881, 400], pose: [0.693, 1.824, 0.98, 0.376, 5.94, 6.74] },
+  ],
+};
+
+const magnum: BurgerRecipe = {
+  atlas: "/burger-story/magnum-chicken.webp",
+  garnish: "pickle",
+  sauceColors: ["#a33c09", "#d9610e", "#ef871e", "#ffcb7a"],
+  layers: [
+    { id: "base", label: ["", ""], crop: [52, 1720, 912, 268], pose: [0.111, 0.111, 0.96, 0.234, 0, 0.53] },
+    { id: "mayo", label: ["Mayo", "مايونيز"], crop: [41, 1517, 934, 116], pose: [0.181, 0.375, 0.951, 0.091, 0.49, 1.24] },
+    { id: "slaw", label: ["Slaw", "سلطة الملفوف"], crop: [20, 1252, 986, 182], pose: [0.235, 0.615, 1.083, 0.174, 1.3, 2.04] },
+    { id: "pickles", label: ["Pickles", "مخلّل"], crop: [58, 1031, 908, 156], pose: [0.303, 0.886, 0.91, 0.124, 2, 2.75] },
+    { id: "chicken", label: ["Fried chicken", "دجاج مقلي"], crop: [17, 670, 984, 290], pose: [0.444, 1.197, 1.058, 0.304, 2.68, 3.48] },
+    { id: "sauce", label: ["Magnum sauce", "صلصة ماغنوم"], crop: [34, 468, 950, 142], pose: [0.55, 1.516, 0.927, 0.118, 0, 0] },
+    { id: "bun", label: ["Brioche bun", "خبز بريوش"], crop: [68, 59, 878, 330], pose: [0.713, 1.834, 0.987, 0.356, 5.94, 6.74] },
+  ],
+};
+
+export const burgerRecipes = new Map([
+  ["beef-burger", beef],
+  ["magnum-chicken-burger", magnum],
+]);
 
 function fall(t: number, from: number, hit: number) {
   if (t < hit) return 1 - clamp((t - from) / (hit - from)) ** 2;
@@ -29,7 +64,7 @@ function fall(t: number, from: number, hit: number) {
   return 0.042 * Math.abs(Math.sin(dt * 16)) * Math.exp(-10 * dt);
 }
 
-export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetProgress = 0) {
+export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetProgress = 0, recipe = beef) {
   const phone = w / h <= 1.08 || w <= 555;
   // Reframe the same scene in the space above the opening order panel.
   const stageH = Math.max(1, h - sheetHeight * sheetProgress);
@@ -61,11 +96,12 @@ export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetP
   const x =
     mix(focalX, w * (phone ? 0.362 : 0.537), reveal) - d * 0.105 * Math.sin(Math.PI * ease(t, 12, 14.28));
   const y = floor - boxW * (0.38 * lift - 0.238 * settle);
-  const layer = (id: Piece, i: number) => {
-    const [, , , , resting, high, width, height, from, hit] = parts[id];
+  const layer = ({ id, crop, pose }: Layer, i: number) => {
+    const [resting, high, width, height, from, hit] = pose;
     const drop = hit ? fall(t, from, hit) : 0;
     const fallTime = 10.4 + (i - 1) * 0.206;
-    const rising = i ? ease(t, 6.97 + (6 - i) * 0.074, 8.31 + (6 - i) * 0.067) : 0;
+    const above = recipe.layers.length - 1 - i;
+    const rising = i ? ease(t, 6.97 + above * 0.074, 8.31 + above * 0.067) : 0;
     const floating = rising * fall(t, fallTime - 0.59, fallTime);
     const pulse = Math.sin(t * 2.14 + i * 1.51);
     const air = floating * (high - resting + 0.018 * pulse);
@@ -81,6 +117,7 @@ export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetP
     const size = d * (1 - 0.06 * drop);
     return {
       id,
+      crop,
       x: x + size * moving * (0.027 * Math.cos(i * 4.6) + pulse * 0.019),
       y: y - travel - size * (resting + air - 0.009 * impact),
       w: size * width * (id === "sauce" ? Math.pow(pour, 0.58) : 1),
@@ -95,7 +132,7 @@ export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetP
       contact: 0,
     };
   };
-  const pieces = names.map(layer);
+  const pieces = recipe.layers.map(layer);
   for (let i = 0; i < pieces.length - 1; i++) {
     const p = pieces[i],
       above = pieces[i + 1];
@@ -110,6 +147,7 @@ export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetP
     x,
     y,
     pieces,
+    sauceColors: recipe.sauceColors,
     phone,
     labels,
     stageH,

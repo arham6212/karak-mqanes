@@ -221,7 +221,6 @@
   display: block;
   width: min(82%,4.1rem);
   max-width: none;
-  background-image: url('/burger-story/ingredients.webp');
   background-repeat: no-repeat;
   filter: drop-shadow(0 5px 3px #612d101a);
 }
@@ -323,6 +322,9 @@
   letter-spacing: -.025em;
 }
 .km-modal .burger-caption h2:dir(rtl) { line-height: 1.28; font-weight: 650; }
+.km-modal .burger-caption[data-long-title="true"] h2 {
+  font-size: min(5.65vw,10.3dvh);
+}
 .burger-caption em { display: block; color: var(--honey); }
 .burger-meta, .burger-meta span { display: flex; align-items: center; }
 .burger-meta {
@@ -385,6 +387,11 @@
   .burger-caption[inert] { transform: translateY(15%); }
   .km-modal .burger-caption h2 { font-size: clamp(1.55rem,min(7.9vw,4.4dvh),3.5rem); }
   .burger-caption em { display: inline; }
+  .km-modal .burger-caption[data-long-title="true"] h2 {
+    font-size: min(6.5vw,3.7dvh,3rem);
+    line-height: 1.05;
+  }
+  .burger-caption[data-long-title="true"] em { display: block; }
   .burger-meta { font-size: clamp(.9rem,2vw,1.1rem); margin-top: .42rem; gap: .75em; }
   .burger-meta span { padding-inline-start: .8em; gap: .3rem; }
   .burger-controls {
@@ -406,10 +413,12 @@
   .burger-ingredients li div { height: 2rem; margin-bottom: .23rem; }
   .burger-sheet { padding-block: 1.4rem max(1.5rem,env(safe-area-inset-bottom)); }
   .burger-sheet p { max-width: none; margin-top: .55rem; font-size: .95rem; }
-  .burger-summary { gap: .7rem; padding-inline-end: 2.4rem; }
+  .burger-summary { gap: .7rem; padding-inline-end: 3.25rem; }
+  .burger-summary h2 { text-wrap: balance; }
   .burger-purchase { gap: .55rem; padding-top: 1rem; }
 }
 @media (max-width: 555px) {
+  .km-modal .burger-summary h2 { font-size: clamp(1.25rem,6.5vw,1.7rem); }
   .burger-quantity button { width: 36px; height: 48px; }
   .burger-add { font-size: .89rem; padding-inline: .45rem; min-height: 51px; }
   .burger-add span { gap: .45rem; }
@@ -419,12 +428,16 @@
   .burger-nav:has(.burger-bag:enabled) .burger-inspect { padding: 0; width: 40px; justify-content: center; }
   .burger-nav:has(.burger-bag:enabled) .burger-inspect span { position: absolute; clip-path: inset(50%); }
 }
+@media (max-width: 374px) {
+  .burger-story[data-finished="true"] .burger-more { font-size: .8rem; padding-inline: .65rem; }
+  .burger-story[data-finished="true"] .burger-more svg { display: none; }
+}
 @media (max-width: 370px) {
   .burger-add span svg { display: none; }
   .burger-quantity strong { min-width: 1rem; }
   .burger-more { font-size: .8rem; padding-inline: .65rem; }
   .km-modal .burger-caption h2 { font-size: 1.35rem; }
-  .km-modal .burger-summary h2 { font-size: 1.31rem; }
+  .burger-summary { gap: .4rem; }
   .burger-summary span { font-size: .78rem; }
   .burger-ingredients { margin-inline: -.44rem; font-size: .675rem; }
   .burger-add { font-size: .82rem; }
@@ -469,7 +482,7 @@
   .km-modal .burger-caption h2 { font-size: 1.22rem; }
   .burger-sheet-inner { display: grid; gap: .7rem; }
   .burger-purchase { margin-inline-end: 0; }
-  .burger-summary { padding-inline-end: 2.5rem; }
+  .burger-summary { padding-inline-end: 3.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .burger-story *, .burger-story *::before { animation: none !important; transition: none !important; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { frameAt, duration, revealTime } from "../src/components/burger/motion.ts";
+import { burgerRecipes, frameAt as sampleFrame, duration, revealTime } from "../src/components/burger/motion.ts";
 
 const screens = [
   [1440, 900],
@@ -13,10 +13,22 @@ const screens = [
   [844, 390],
 ];
 
-for (const [w, h] of screens) {
-  test(`Continuous burger motion at ${w} × ${h}`, () => {
-    let last = frameAt(0, w, h);
-    const reveal = frameAt(revealTime, w, h);
+const stacks = {
+  "beef-burger": ["base", "beef", "cheddar", "tomato", "lettuce", "sauce", "bun"],
+  "magnum-chicken-burger": ["base", "mayo", "slaw", "pickles", "chicken", "sauce", "bun"],
+};
+
+for (const [id, stack] of Object.entries(stacks)) {
+  const recipe = burgerRecipes.get(id);
+  assert.ok(recipe);
+  for (const [w, h] of screens) checkMotion(id, recipe, stack, w, h);
+}
+
+function checkMotion(id, recipe, stack, w, h) {
+  const frameAt = (t, sheet, progress) => sampleFrame(t, w, h, sheet, progress, recipe);
+  test(`${id} continuous motion at ${w} × ${h}`, () => {
+    let last = frameAt(0);
+    const reveal = frameAt(revealTime);
     const entrances = new Set();
     const visible = (p) => p.w > 0 && p.y + p.h * 0.5 > 0;
     assert.deepEqual(
@@ -25,7 +37,7 @@ for (const [w, h] of screens) {
     );
     // Sample at 120Hz through every impact and the handoff to the box.
     for (let sample = 1; sample <= duration * 120; sample++) {
-      const frame = frameAt(sample / 120, w, h);
+      const frame = frameAt(sample / 120);
       for (const [index, piece] of frame.pieces.entries()) {
         const before = last.pieces[index];
         if (visible(piece)) entrances.add(piece.id);
@@ -42,18 +54,18 @@ for (const [w, h] of screens) {
       assert.ok(Math.abs(frame.lidY - last.lidY) < 0.02 * h);
       last = frame;
     }
-    assert.deepEqual([...entrances], ["base", "beef", "cheddar", "tomato", "lettuce", "sauce", "bun"]);
-    const firstLanding = frameAt(1.29, w, h);
+    assert.deepEqual([...entrances], stack);
+    const firstLanding = frameAt(1.29);
     assert.deepEqual(
       firstLanding.pieces.filter(visible).map((p) => p.id),
-      ["base", "beef"],
+      stack.slice(0, 2),
     );
-    const secondLanding = frameAt(2.05, w, h);
+    const secondLanding = frameAt(2.05);
     assert.deepEqual(
       secondLanding.pieces.filter(visible).map((p) => p.id),
-      ["base", "beef", "cheddar"],
+      stack.slice(0, 3),
     );
-    assert.equal(frameAt(2.4, w, h).pieces[2].drape, 1);
+    assert.equal(frameAt(2.4).pieces[2].drape, stack[2] === "cheddar" ? 1 : 0);
     assert.equal(reveal.pieces[2].drape, 0);
     assert.equal(last.lid, 1);
     assert.equal(last.x, last.boxX);
@@ -62,7 +74,7 @@ for (const [w, h] of screens) {
     assert.ok(last.lidY - 0.58 * last.boxW < top.y - top.h / 2);
 
     // Returning to the same time after the end must give the identical pose.
-    assert.deepEqual(frameAt(revealTime, w, h), reveal);
+    assert.deepEqual(frameAt(revealTime), reveal);
     assert.equal(reveal.labels, 1);
     for (let i = 1; i < reveal.pieces.length; i++) {
       const a = reveal.pieces[i - 1],
@@ -71,12 +83,12 @@ for (const [w, h] of screens) {
     }
   });
 
-  test(`Product panel keeps the burger and box in view at ${w} × ${h}`, () => {
+  test(`${id} panel keeps the burger and box in view at ${w} × ${h}`, () => {
     const sheetHeight = h < 590 ? 120 : 300;
     for (const t of [revealTime, 11.95, duration]) {
-      const full = frameAt(t, w, h);
-      assert.deepEqual(frameAt(t, w, h, sheetHeight, 0), full);
-      const panel = frameAt(t, w, h, sheetHeight, 1);
+      const full = frameAt(t);
+      assert.deepEqual(frameAt(t, sheetHeight, 0), full);
+      const panel = frameAt(t, sheetHeight, 1);
       assert.equal(panel.focalX, w / 2);
       assert.ok(panel.floor < h - sheetHeight);
       if (t === duration) {

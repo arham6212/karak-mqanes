@@ -1,29 +1,31 @@
-import { clamp, ease, mix, type Frame } from "./motion";
+import { clamp, ease, mix, type BurgerRecipe, type Frame } from "./motion";
 
-const sources = [
-  "stage",
-  "ingredients",
-  "squeeze-bottle",
-  "pickle",
-  "onion-ring",
-  "box",
-  "/brand/logos/logo-new-black.png",
-  "/brand/logos/logo-new-white.png",
-  "/brand/motifs/hubara-bird-motif.png",
-];
-let loading: Promise<HTMLImageElement[]> | undefined;
-export function prepareBurger() {
-  return (loading ??= Promise.all(
-    sources.map(async (name) => {
-      const img = new Image();
-      img.src = name.startsWith("/") ? name : "/burger-story/" + name + ".webp";
-      await img.decode();
-      return img;
-    }),
-  ).catch((error) => {
-    loading = undefined;
+const images = new Map<string, Promise<HTMLImageElement>>();
+function loadImage(src: string) {
+  const cached = images.get(src);
+  if (cached) return cached;
+  const img = new Image();
+  img.src = src;
+  const ready = img.decode().then(() => img).catch((error) => {
+    images.delete(src);
     throw error;
-  }));
+  });
+  images.set(src, ready);
+  return ready;
+}
+
+export function prepareBurger(recipe: BurgerRecipe) {
+  return Promise.all([
+    "/burger-story/stage.webp",
+    recipe.atlas,
+    "/burger-story/squeeze-bottle.webp",
+    "/burger-story/pickle.webp",
+    `/burger-story/${recipe.garnish}.webp`,
+    "/burger-story/box.webp",
+    "/brand/logos/logo-new-black.png",
+    "/brand/logos/logo-new-white.png",
+    "/brand/motifs/hubara-bird-motif.png",
+  ].map(loadImage));
 }
 
 // Sampling by index rather than frame count keeps every crumb on its own
@@ -48,7 +50,8 @@ function spout(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: Fra
   ctx.restore();
   if (t < 4.08 || t > 5.6) return;
 
-  const gap = y - 0.49 * d - tip;
+  const sauce = f.pieces.find((piece) => piece.id === "sauce")!;
+  const gap = sauce.y + 0.013 * d - tip;
   const start = clamp((t - 5.36) / 0.24) ** 2;
   const end = clamp((t - 4.08) / 0.188) ** 2;
   const width = 0.034 * d * (1 - 0.75 * start);
@@ -59,11 +62,12 @@ function spout(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: Fra
     const q = mix(start, end, i / 24);
     ctx.lineTo(x + off(t - q * 0.21) + q * d * 0.009 * Math.sin(18 * q - 13 * t), tip + gap * q - 1);
   }
+  const [edge, body, light, highlight] = f.sauceColors;
   for (const [color, scale, dx] of [
-    ["#a05834", 1, 0],
-    ["#d88e63", 0.84, -0.06],
-    ["#edaf87", 0.54, -0.17],
-    ["#f6cda8", 0.17, -0.26],
+    [edge, 1, 0],
+    [body, 0.84, -0.06],
+    [light, 0.54, -0.17],
+    [highlight, 0.17, -0.26],
   ] as const) {
     ctx.save();
     ctx.translate(width * dx, 0);
