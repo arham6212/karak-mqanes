@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { ArrowUpRight, Menu, ReceiptText, Search, ShoppingBag, X } from "lucide-react";
 import { useArabic } from "./Language";
 
 interface NavbarAndDrawerProps {
   basketCount: number;
+  orderCount: number;
   onOpenSearch: () => void;
   onOpenOrderModal: () => void;
+  onOpenOrders: () => void;
   onExplore: () => void;
+  onOpenBranches: () => void;
   onChangeLanguage: () => void;
 }
 
@@ -31,9 +34,12 @@ export function Wordmark({ light = false }: { light?: boolean }) {
 
 export default function NavbarAndDrawer({
   basketCount,
+  orderCount,
   onOpenSearch,
   onOpenOrderModal,
+  onOpenOrders,
   onExplore,
+  onOpenBranches,
   onChangeLanguage,
 }: NavbarAndDrawerProps) {
   const ar = useArabic();
@@ -42,11 +48,13 @@ export default function NavbarAndDrawer({
   const [current, setCurrent] = useState("story");
 
   useEffect(() => {
-    const sections = NAV_LINKS.map(([id]) => document.getElementById(id)!);
     function updateCurrent() {
+      const visible = NAV_LINKS
+        .map(([id]) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el && !el.hidden));
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
-      const section = sections.findLast((element) => element.getBoundingClientRect().top <= window.innerHeight * 0.38);
-      setCurrent(atEnd ? "branches" : section?.id ?? "story");
+      const section = visible.findLast((element) => element.getBoundingClientRect().top <= window.innerHeight * 0.38);
+      setCurrent(atEnd ? visible.at(-1)?.id ?? "story" : section?.id ?? "story");
     }
     updateCurrent();
     window.addEventListener("scroll", updateCurrent);
@@ -61,6 +69,7 @@ export default function NavbarAndDrawer({
       onClick={() => {
         drawerRef.current?.close();
         if (id === "menu") onExplore();
+        if (id === "branches") onOpenBranches();
       }}
     >
       {ar ? arabic : en} <ArrowUpRight size={18} aria-hidden="true" />
@@ -79,6 +88,17 @@ export default function NavbarAndDrawer({
           <button type="button" onClick={onOpenSearch} aria-label={ar ? "بحث في القائمة والفروع" : "Search menu and branches"} className="icon-button">
             <Search size={21} aria-hidden="true" />
           </button>
+          {orderCount > 0 && (
+            <button
+              type="button"
+              onClick={onOpenOrders}
+              aria-label={ar ? `الطلبات (${orderCount})` : `Orders (${orderCount})`}
+              className="icon-button orders-nav-button"
+            >
+              <ReceiptText size={20} aria-hidden="true" />
+              <span className="orders-nav-count">{orderCount}</span>
+            </button>
+          )}
           <button type="button" onClick={onOpenOrderModal} className="button button-dark header-order">
             <ShoppingBag size={17} aria-hidden="true" />
             {basketCount ? (ar ? "السلة" : "Basket") + " (" + basketCount + ")" : ar ? "اطلب الآن" : "Order now"}

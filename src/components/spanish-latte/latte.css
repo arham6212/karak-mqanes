@@ -1,0 +1,853 @@
+/* Stone Mill Matcha × Karak Mqanes — Sunlit Spanish Latte Story */
+.km-modal.latte-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: #faf6f3;
+  color: #1e1610;
+}
+.latte-dialog::backdrop { background: #faf6f3; }
+.latte-dialog > div, .latte-story { height: 100%; }
+
+.latte-story {
+  --pad: clamp(1.25rem, 4.4vw, 5.2rem);
+  --sl-ink: #1e1610;
+  --sl-espresso: #3a2114;
+  --sl-crema: #b87d44;
+  --sl-milk: #e8d5bc;
+  --sl-cream: #faf6f3;
+  --sl-muted: #6c5b4c;
+  --sl-gold: #e3b23c;
+  --sl-line: rgba(30, 22, 16, 0.12);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  color: var(--sl-ink);
+  font-family: "DM Sans Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+}
+
+.latte-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Rising display word sitting cleanly above the glass rim in Beat 1 (zero broken letters!) */
+.latte-mask-word {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: max(7.5dvh, 62px);
+  z-index: 1;
+}
+.latte-mask-word .lw1,
+.latte-mask-word .lw2 {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  line-height: 0.90;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.latte-mask-word .lw1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+  color: rgba(58, 33, 20, 0.24);
+}
+.latte-mask-word .lw1 em {
+  font-style: italic;
+  color: rgba(184, 125, 68, 0.42);
+}
+.latte-mask-word .lw2 {
+  font-size: clamp(2.2rem, 5.2vw, 4.5rem);
+  color: rgba(168, 134, 96, 0.30);
+  margin-top: 0.04em;
+}
+
+/* Fixed transparent top nav (adapts BurgerStory controls cleanly to light cream) */
+.latte-nav {
+  position: absolute;
+  top: max(3.2dvh, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: var(--pad);
+}
+.latte-nav .wordmark {
+  width: clamp(6.2rem, 9vw, 8.6rem);
+  margin-inline-end: auto;
+}
+.latte-circle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 22, 16, 0.22);
+  background: rgba(250, 246, 243, 0.65);
+  backdrop-filter: blur(8px);
+  color: var(--sl-ink);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.latte-circle:hover {
+  background: var(--sl-ink);
+  border-color: var(--sl-ink);
+  color: #faf6f3;
+}
+.latte-inspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 99px;
+  border: 1px solid rgba(30, 22, 16, 0.22);
+  background: rgba(250, 246, 243, 0.68);
+  backdrop-filter: blur(8px);
+  color: var(--sl-ink);
+  font-size: 0.9rem;
+  font-weight: 550;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.latte-inspect:hover,
+.latte-inspect[aria-pressed="true"] {
+  background: var(--sl-espresso);
+  border-color: var(--sl-espresso);
+  color: #faf6f3;
+}
+.latte-bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--sl-ink);
+}
+.latte-bag:disabled { display: none; }
+.latte-bag strong {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  min-width: 19px;
+  padding: 1px 5px;
+  border-radius: 20px;
+  background: var(--sl-espresso);
+  color: #faf6f3;
+  font-size: 0.7rem;
+}
+
+/* Beat editorial overlays (never colliding with the glass!) */
+.latte-copy-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.latte-beat1-left,
+.latte-beat1-right,
+.latte-beat2-copy,
+.latte-beat3-sip {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+.latte-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--sl-ink);
+  margin-bottom: 0.75rem;
+}
+.latte-crumb span { color: var(--sl-muted); font-weight: 400; }
+
+.latte-beat1-left {
+  left: max(var(--pad), 6vw);
+  top: 34%;
+  max-width: 24%;
+}
+.latte-beat1-left h2 {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(2.6rem, 5.4vw, 5.2rem);
+  font-weight: 450;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--sl-crema);
+}
+.latte-beat1-left h2 em {
+  display: block;
+  font-style: italic;
+  color: var(--sl-ink);
+}
+.latte-beat1-left p {
+  margin-top: 1.15rem;
+  font-size: clamp(0.88rem, 1.05vw, 1rem);
+  line-height: 1.58;
+  color: var(--sl-muted);
+  max-width: 24ch;
+}
+.latte-beat1-left .latte-meta {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  color: var(--sl-ink);
+}
+.latte-beat1-left .latte-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--sl-muted);
+  border-inline-start: 1px solid var(--sl-line);
+  padding-inline-start: 0.85rem;
+  font-size: 0.88em;
+}
+
+.latte-beat2-copy {
+  left: max(var(--pad), 6vw);
+  top: 24%;
+  max-width: 27%;
+}
+.latte-beat2-copy .ghost {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(3rem, 6.8vw, 6.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: #cfb797;
+  mix-blend-mode: multiply;
+  font-style: italic;
+}
+.latte-beat2-copy h3 {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(2rem, 3.8vw, 3.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--sl-ink);
+  margin-top: 0.08em;
+}
+.latte-beat2-copy p {
+  margin-top: 1.1rem;
+  font-size: clamp(0.88rem, 1.05vw, 1rem);
+  line-height: 1.55;
+  color: var(--sl-muted);
+  max-width: 26ch;
+}
+.latte-steps-pill {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.latte-steps-pill span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.65rem;
+  border-radius: 99px;
+  border: 1px solid rgba(58, 33, 20, 0.16);
+  color: var(--sl-muted);
+  background: rgba(250, 246, 243, 0.55);
+}
+.latte-steps-pill span[data-active="true"] {
+  background: var(--sl-espresso);
+  color: #faf6f3;
+  border-color: var(--sl-espresso);
+}
+
+/* Matcha Beat 3 double SIP / SIP */
+.latte-beat3-sip {
+  left: max(var(--pad), 6vw);
+  top: 29%;
+}
+.latte-beat3-sip .sip-dark,
+.latte-beat3-sip .sip-light {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(3.4rem, 7.6vw, 7.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+.latte-beat3-sip .sip-dark { color: var(--sl-ink); }
+.latte-beat3-sip .sip-light {
+  color: #cfb797;
+  font-style: italic;
+}
+
+/* 4 discrete leader-line callouts (same engineering discipline as BurgerStory!) */
+.latte-note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+}
+.latte-note::before {
+  content: "";
+  width: var(--stem, 0px);
+  height: 1px;
+  margin-right: 12px;
+  background: rgba(58, 33, 20, 0.6);
+}
+.latte-note::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sl-espresso);
+  transform: translateX(-50%);
+}
+.latte-note-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.latte-note-text strong {
+  font-size: clamp(0.84rem, 1.15vw, 1.05rem);
+  font-weight: 600;
+  color: var(--sl-ink);
+}
+.latte-note-text small {
+  font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+  color: var(--sl-muted);
+  margin-top: 2px;
+}
+
+/* BEAT 4: MATCHA "FIND YOUR POUR" SHOWCASE */
+.latte-shop {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.latte-shop[data-live="true"] { pointer-events: auto; }
+
+.latte-shop-head {
+  position: absolute;
+  top: max(9dvh, 68px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(92vw, 38rem);
+  pointer-events: none;
+}
+.latte-shop-head h2 {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--sl-ink);
+}
+.latte-shop-head h2 .wd {
+  display: inline-block;
+  margin-inline: 0.12em;
+  transition: opacity 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--d, 0s);
+}
+.latte-shop:not([data-in="true"]) .latte-bz {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(10px) scale(0.985);
+}
+.latte-shop[data-in="true"] .latte-bz {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.latte-swoosh {
+  position: absolute;
+  left: 50%;
+  top: calc(max(9dvh, 68px) + clamp(3.1rem, 5.4vw, 5.2rem));
+  transform: translateX(-50%);
+  width: min(490px, 60vw);
+  height: auto;
+  pointer-events: none;
+}
+.latte-swoosh .ln {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.65s cubic-bezier(0.3, 0.6, 0.3, 1) 0.3s;
+}
+.latte-shop[data-in="true"] .latte-swoosh .ln { stroke-dashoffset: 0; }
+.latte-swoosh .st {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0.45s);
+}
+.latte-shop[data-in="true"] .latte-swoosh .st { transform: scale(1); }
+
+/* 4 Cards surrounding the centered glass (Matcha outer-high / inner-low!) */
+.latte-cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.latte-card {
+  position: absolute;
+  width: min(226px, 16.5vw);
+  min-width: 176px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: rgba(250, 246, 240, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(58, 33, 20, 0.10);
+  box-shadow: 0 12px 32px rgba(58, 33, 20, 0.08);
+  text-align: start;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) var(--d, 0.1s),
+    filter 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) var(--d, 0.1s),
+    transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 0.2s;
+}
+.latte-card:hover,
+.latte-card[data-selected="true"] {
+  border-color: var(--sl-espresso);
+}
+.latte-card[data-slot="outer-left"] { left: 3.4vw; top: 38dvh; }
+.latte-card[data-slot="inner-left"] { left: calc(3.4vw + min(226px, 16.5vw) + 1.4vw); top: 46dvh; }
+.latte-card[data-slot="inner-right"] { right: calc(3.4vw + min(226px, 16.5vw) + 1.4vw); top: 45dvh; }
+.latte-card[data-slot="outer-right"] { right: 3.4vw; top: 37dvh; }
+/* Mirror Beat 4 reading order in Arabic RTL (1st card ICED on far right -> 4th card 1L on far left) */
+.latte-shop:dir(rtl) .latte-card[data-slot="outer-left"] { left: auto; right: 3.4vw; }
+.latte-shop:dir(rtl) .latte-card[data-slot="inner-left"] { left: auto; right: calc(3.4vw + min(226px, 16.5vw) + 1.4vw); }
+.latte-shop:dir(rtl) .latte-card[data-slot="inner-right"] { right: auto; left: calc(3.4vw + min(226px, 16.5vw) + 1.4vw); }
+.latte-shop:dir(rtl) .latte-card[data-slot="outer-right"] { right: auto; left: 3.4vw; }
+
+.latte-card-kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  color: var(--sl-crema);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.latte-card-kicker span:last-child { color: var(--sl-ink); letter-spacing: 0.04em; }
+
+.latte-card-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  background-color: #f4eee6;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(58, 33, 20, 0.06);
+  margin-bottom: 11px;
+}
+.latte-card h4 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--sl-ink);
+  line-height: 1.2;
+}
+.latte-card p {
+  font-size: 0.75rem;
+  color: var(--sl-muted);
+  margin-top: 3px;
+}
+
+/* Bottom transport controls */
+.latte-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 14;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.5rem);
+  padding: 6dvh var(--pad) max(3.6dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(250, 246, 243, 0.92) 72%);
+  transition: opacity 0.24s, transform 0.32s;
+}
+.latte-controls[inert] { opacity: 0; transform: translateY(30%); }
+
+.latte-transport { display: flex; align-items: center; gap: 0.9rem; }
+.latte-transport .latte-circle { width: 42px; height: 42px; }
+.latte-transport input {
+  flex: 1;
+  min-width: 2rem;
+  height: 36px;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+  background: linear-gradient(to right, var(--sl-espresso) var(--progress, 0%), rgba(30, 22, 16, 0.2) 0) center / 100% 2px no-repeat;
+}
+.latte-transport input::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--sl-espresso);
+}
+.latte-transport input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--sl-espresso);
+  border: 0;
+}
+.latte-transport input:focus-visible {
+  outline: 2px solid rgba(58, 33, 20, 0.55);
+  outline-offset: 4px;
+  border-radius: 99px;
+}
+.latte-duration {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--sl-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.latte-duration time { color: var(--sl-ink); }
+
+.latte-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0 1.45rem;
+  border-radius: 99px;
+  background: var(--sl-espresso);
+  color: #faf6f3;
+  font-size: 0.93rem;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.2s;
+}
+.latte-more:hover,
+[data-finished="true"] .latte-more { background: var(--sl-crema); }
+
+.latte-loading {
+  position: absolute;
+  top: 49%;
+  width: 100%;
+  text-align: center;
+  color: var(--sl-muted);
+  font-weight: 500;
+}
+
+/* Slide-up cream Details & Add-to-Basket sheet */
+.latte-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 20;
+  max-height: 92%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #fffcf5;
+  color: var(--sl-ink);
+  border-top: 1px solid var(--sl-line);
+  padding: 1.8rem var(--pad) max(2rem, env(safe-area-inset-bottom));
+  border-radius: 1.75rem 1.75rem 0 0;
+  box-shadow: 0 -22px 60px rgba(42, 26, 14, 0.14);
+  transform: translateY(0);
+  transition: transform 0.52s cubic-bezier(0.2, 0.77, 0.2, 1);
+}
+.latte-sheet[inert] {
+  visibility: hidden;
+  transform: translateY(104%);
+  transition: transform 0.52s cubic-bezier(0.2, 0.77, 0.2, 1), visibility 0s 0.52s;
+}
+.latte-sheet-inner {
+  position: relative;
+  max-width: 64rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.4rem 3.5%;
+  align-items: start;
+}
+.latte-sheet-inner h2 {
+  font-family: var(--display, "Fraunces", Georgia, serif);
+  font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+  font-weight: 480;
+}
+.latte-sheet-desc {
+  margin-top: 0.55rem;
+  color: var(--sl-muted);
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+.latte-size-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.latte-size-btn {
+  padding: 0.5rem 0.9rem;
+  border-radius: 99px;
+  border: 1px solid rgba(30, 22, 16, 0.16);
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: var(--sl-ink);
+  background: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.latte-size-btn[aria-pressed="true"] {
+  background: var(--sl-espresso);
+  border-color: var(--sl-espresso);
+  color: #faf6f3;
+}
+.latte-recipe-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  list-style: none;
+  text-align: center;
+  padding-inline-end: 2.8rem;
+}
+.latte-recipe-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+.latte-recipe-list .thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: #f4ece0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 6px;
+}
+.latte-recipe-list .thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.latte-recipe-list strong { font-size: 0.75rem; color: var(--sl-ink); line-height: 1.15; }
+.latte-recipe-list small { font-size: 0.68rem; color: var(--sl-muted); }
+
+.latte-sheet-grab {
+  display: none;
+}
+/* Mobile & portrait layout (<= 720px or taller than wide) */
+@media (max-aspect-ratio: 105/100), (max-width: 980px) {
+  .latte-card[data-slot] {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    flex: 0 0 152px;
+    min-width: 152px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 252, 246, 0.94);
+    box-shadow: 0 10px 26px rgba(42, 26, 14, 0.10);
+    scroll-snap-align: start;
+  }
+  .latte-shop:dir(rtl) .latte-card[data-slot] {
+    left: auto;
+    right: auto;
+  }
+  .latte-cards {
+    inset: auto 0 max(12.2dvh, 96px) 0;
+    display: flex;
+    gap: 11px;
+    padding: 4px 18px 12px;
+    scroll-padding-inline: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .latte-cards::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 820px) {
+  .latte-nav {
+    top: max(1.6dvh, env(safe-area-inset-top));
+    gap: 0.45rem;
+    padding-inline: 1rem;
+  }
+  .latte-nav .wordmark {
+    width: 5.3rem;
+  }
+  .latte-circle {
+    width: 38px;
+    height: 38px;
+  }
+  .latte-inspect {
+    min-height: 38px;
+    padding: 0 0.85rem;
+    font-size: 0.82rem;
+    gap: 0.35rem;
+  }
+  .latte-bag {
+    width: 38px;
+    height: 38px;
+  }
+  .latte-mask-word { display: none; }
+
+  .latte-beat1-left,
+  .latte-beat2-copy,
+  .latte-beat3-sip {
+    top: max(84px, calc(env(safe-area-inset-top) + 70px));
+    left: 1.15rem;
+    right: 1.15rem;
+    max-width: none;
+  }
+  .latte-crumb {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+    gap: 0.45rem;
+  }
+  .latte-beat1-left h2 { font-size: clamp(2.15rem, 9.2vw, 3rem); line-height: 0.92; }
+  .latte-beat1-left p { max-width: 30ch; margin-top: 0.45rem; font-size: 0.82rem; line-height: 1.45; }
+  .latte-beat1-left .latte-meta { margin-top: 0.65rem; font-size: 0.9rem; gap: 0.65rem; }
+  .latte-beat1-left .latte-meta span { padding-inline-start: 0.65rem; }
+
+  .latte-beat2-copy .ghost { font-size: clamp(1.9rem, 7.8vw, 2.55rem); }
+  .latte-beat2-copy h3 { font-size: clamp(1.42rem, 5.8vw, 1.95rem); margin-top: 0.04em; }
+  .latte-beat2-copy p { margin-top: 0.32rem; font-size: 0.78rem; line-height: 1.4; max-width: 34ch; }
+  .latte-steps-pill {
+    margin-top: 0.55rem;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 3px;
+    border-radius: 99px;
+    background: rgba(255, 252, 246, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(58, 33, 20, 0.12);
+  }
+  .latte-steps-pill span {
+    padding: 0.26rem 0.62rem;
+    font-size: 0.65rem;
+    border: 0;
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .latte-beat3-sip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .latte-beat3-sip .sip-row { display: flex; gap: 0.26em; align-items: baseline; }
+  .latte-beat3-sip .sip-dark,
+  .latte-beat3-sip .sip-light {
+    display: inline-block;
+    font-size: clamp(2.55rem, 11vw, 3.6rem);
+    margin-inline-end: 0;
+  }
+
+  .latte-note-text strong { font-size: 0.77rem; }
+  .latte-note-text small { font-size: 0.63rem; }
+
+  /* Sleek floating frosted pill transport dock on mobile! */
+  .latte-controls {
+    inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+    margin-inline: 12px;
+    padding: 9px 10px 9px 9px;
+    border-radius: 99px;
+    background: rgba(255, 252, 246, 0.88);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(58, 33, 20, 0.10);
+    box-shadow: 0 10px 30px rgba(42, 26, 14, 0.12);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.65rem;
+    row-gap: 0;
+  }
+  .latte-transport { grid-row: auto; gap: 0.55rem; }
+  .latte-transport .latte-circle { width: 38px; height: 38px; }
+  .latte-duration { font-size: 0.68rem; }
+  .latte-more {
+    justify-self: end;
+    min-height: 38px;
+    font-size: 0.8rem;
+    padding: 0 0.95rem;
+    gap: 0.35rem;
+  }
+
+  /* Elevated luxury mobile Details sheet */
+  .latte-sheet {
+    border-radius: 1.75rem 1.75rem 0 0;
+    padding: 0.65rem 1.25rem max(1.4rem, env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px rgba(42, 26, 14, 0.18);
+  }
+  .latte-sheet-grab {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(58, 33, 20, 0.18);
+    margin: 0 auto 1rem;
+  }
+  .latte-sheet-inner { grid-template-columns: 1fr; gap: 1rem; }
+  .latte-recipe-list { padding-inline-end: 0; gap: 0.5rem; }
+  .latte-recipe-list .thumb { width: 58px; height: 58px; border-radius: 14px; background: #f5efe6; }
+  .latte-size-row { gap: 0.4rem; }
+  .latte-size-btn { padding: 0.45rem 0.78rem; font-size: 0.78rem; }
+
+  .latte-shop-head { top: max(84px, calc(env(safe-area-inset-top) + 70px)); }
+  .latte-shop-head h2 { font-size: clamp(1.95rem, 8.6vw, 2.7rem); }
+  .latte-swoosh { top: calc(max(84px, env(safe-area-inset-top) + 70px) + 2.45rem); width: min(300px, 76vw); }
+}
+
+.latte-story .wordmark img {
+  position: absolute;
+  width: 140%;
+  max-width: none;
+  left: -24%;
+  top: -52%;
+}
+.latte-mask-word:dir(rtl) .lw1,
+.latte-mask-word:dir(rtl) .lw2 {
+  letter-spacing: normal;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.latte-beat1-left:dir(rtl) h2,
+.latte-beat2-copy:dir(rtl) h3,
+.latte-beat3-sip:dir(rtl) .sip-dark,
+.latte-beat3-sip:dir(rtl) .sip-light,
+.latte-shop-head:dir(rtl) h2 {
+  letter-spacing: normal;
+  line-height: 1.18;
+}
+.latte-beat1-left:dir(rtl) h2 em,
+.latte-beat2-copy:dir(rtl) .ghost,
+.latte-beat3-sip:dir(rtl) .sip-light {
+  font-style: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .latte-story *, .latte-story *::before { animation: none !important; transition: none !important; }
+}

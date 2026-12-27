@@ -437,6 +437,15 @@ input[type="search"] { min-width: 0; color: var(--ink); }
 .search-heading:focus-within { border-color: var(--tea); }
 .search-results { padding-top: 0.5rem; }
 .search-results h3 { margin-top: 1.35rem; }
+.search-branches-quiet { margin-top: 1.35rem; }
+.search-branches-quiet summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 1.05rem;
+  padding-block: 0.4rem;
+  color: var(--muted);
+}
+.search-branches-quiet summary:hover { color: var(--ink); }
 .search-item, .branch-result {
   margin-top: 0;
   padding-block: 0.65rem;

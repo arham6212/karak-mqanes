@@ -1,7 +1,7 @@
 import { ArrowRight, MapPin } from "lucide-react";
 import { useArabic } from "./Language";
 
-export default function HomeHero({ onExplore }: { onExplore: () => void }) {
+export default function HomeHero({ onExplore, onOpenBranches }: { onExplore: () => void; onOpenBranches: () => void }) {
   const ar = useArabic();
   return (
     <section id="story" className="home-hero" aria-labelledby="hero-title">
@@ -35,7 +35,7 @@ export default function HomeHero({ onExplore }: { onExplore: () => void }) {
           <a href="#menu" onClick={onExplore} className="button button-primary">
             {ar ? "تصفّح القائمة" : "Explore menu"} <ArrowRight size={19} aria-hidden="true" />
           </a>
-          <a href="#branches" className="button button-outline">
+          <a href="#branches" onClick={onOpenBranches} className="button button-outline">
             <MapPin size={18} aria-hidden="true" /> {ar ? "ابحث عن فرع" : "Find a branch"}
           </a>
         </div>

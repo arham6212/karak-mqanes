@@ -10,6 +10,7 @@ import { Price, branchHours, branchName, useArabic } from "./Language";
 import { Wordmark } from "./NavbarAndDrawer";
 import { burgerRecipes } from "./burger/motion";
 import { prepareBurger } from "./burger/stage";
+import { prepareLatte } from "./spanish-latte/draw";
 
 const categories = [
   ["all", "All", "الكل", []],
@@ -28,6 +29,8 @@ type Pricing = { priceTier: PriceTier; onChangeTier: (tier: PriceTier) => void }
 interface HomeSectionsProps extends Pricing {
   items: HomeMenuItem[];
   branches: BranchItem[];
+  branchesOpen: boolean;
+  onCloseBranches: () => void;
   menuTab: MenuTab;
   onMenuTab: (tab: MenuTab) => void;
   onSelectItem: (item: HomeMenuItem) => void;
@@ -35,7 +38,7 @@ interface HomeSectionsProps extends Pricing {
 }
 
 export default function HomeSections({
-  items, branches, menuTab, onMenuTab, priceTier, onChangeTier, onSelectItem, onOpenOrderModal,
+  items, branches, branchesOpen, onCloseBranches, menuTab, onMenuTab, priceTier, onChangeTier, onSelectItem, onOpenOrderModal,
 }: HomeSectionsProps) {
   const ar = useArabic();
   const preview = menuTab === "favourites";
@@ -73,12 +76,18 @@ export default function HomeSections({
           <div className="menu-grid">
             {visibleItems.map((item) => {
               const recipe = burgerRecipes.get(item.id);
-              const warmBurger = recipe && (() => { void prepareBurger(recipe).catch(() => {}); });
+              const isLatteStory = item.id === "spanish-latte";
+              const hasStory = Boolean(recipe || isLatteStory);
+              const warmStory = recipe
+                ? () => { void prepareBurger(recipe).catch(() => {}); }
+                : isLatteStory
+                  ? () => { void prepareLatte().catch(() => {}); }
+                  : undefined;
               return (
                 <button type="button" key={item.id} onClick={() => onSelectItem(item)} className="menu-card" aria-haspopup="dialog"
-                  onPointerEnter={warmBurger} onFocus={warmBurger}>
+                  onPointerEnter={warmStory} onFocus={warmStory}>
                   <img src={item.image} alt="" loading="lazy" width={600} height={450} />
-                  {recipe && (
+                  {hasStory && (
                     <span className="burger-play"><Play fill="currentColor" size={15} />
                       <span className="sr-only">{ar ? "شاهد التحضير" : "Watch it come together"}</span>
                     </span>
@@ -127,7 +136,7 @@ export default function HomeSections({
           </button>
         </div>
       </section>
-      <BranchFinder branches={branches} />
+      <BranchFinder branches={branches} open={branchesOpen} onClose={onCloseBranches} />
     </>
   );
 }
@@ -152,7 +161,7 @@ const branchFilters = [
   ["24h", "24 hours", "٢٤ ساعة"],
 ] as const;
 
-function BranchFinder({ branches }: { branches: BranchItem[] }) {
+function BranchFinder({ branches, open, onClose }: { branches: BranchItem[]; open: boolean; onClose: () => void }) {
   const ar = useArabic();
   const [filter, setFilter] = useState<(typeof branchFilters)[number][0]>("all");
   const [query, setQuery] = useState("");
@@ -172,7 +181,7 @@ function BranchFinder({ branches }: { branches: BranchItem[] }) {
   const visible = canExpand && !expanded ? results.slice(0, 3) : results;
 
   return (
-    <section id="branches" className="page-width home-section" aria-labelledby="branches-title">
+    <section id="branches" hidden={!open} className="page-width home-section" aria-labelledby="branches-title">
       <div className="section-heading">
         <h2 id="branches-title">{ar ? "ابحث عن فرع" : "Find a branch"}</h2>
         <div className="branch-controls">
@@ -189,6 +198,9 @@ function BranchFinder({ branches }: { branches: BranchItem[] }) {
               </button>
             ))}
           </div>
+          <button type="button" className="text-link" onClick={onClose}>
+            {ar ? "إخفاء" : "Hide"}
+          </button>
         </div>
       </div>
       <div className="branch-grid">
@@ -225,13 +237,16 @@ function BranchFinder({ branches }: { branches: BranchItem[] }) {
   );
 }
 
-export function HomeFooter() {
+export function HomeFooter({ onOpenBranches }: { onOpenBranches?: () => void }) {
   const ar = useArabic();
   return (
     <footer className="site-footer">
       <div className="page-width footer-inner">
         <Wordmark light />
         <div className="footer-links">
+          {onOpenBranches && (
+            <a href="#branches" onClick={onOpenBranches}>{ar ? "الفروع" : "Branches"}</a>
+          )}
           <a dir="ltr" href="tel:+97444821527">+974 4482 1527</a>
           <a href="mailto:info@karakmqanes.com">info@karakmqanes.com</a>
         </div>

@@ -1,5 +1,32 @@
 export type PriceTier = "takeaway" | "signature";
 
+export interface OrderLine {
+  key: string;
+  name: string;
+  nameAr: string;
+  image: string;
+  sizeLabel?: string;
+  sizeLabelAr?: string;
+  count: number;
+  lineTotal: number;
+}
+
+export type OrderStatus = "received" | "preparing" | "ready";
+
+export interface OrderRecord {
+  id: string;
+  lines: OrderLine[];
+  total: number;
+  createdAt: number;
+}
+
+export function getOrderStatus(createdAt: number, now = Date.now()): OrderStatus {
+  const seconds = (now - createdAt) / 1000;
+  if (seconds >= 18) return "ready";
+  if (seconds >= 5) return "preparing";
+  return "received";
+}
+
 export interface MenuSize {
   label: string;
   price: string;
@@ -36,6 +63,16 @@ export interface BranchItem {
     lat: number;
     lng: number;
   };
+}
+
+export function parsePrice(value: string): number {
+  const numeric = Number(value.replace(/[^\d.]/g, ""));
+  return Number.isFinite(numeric) ? numeric : 0;
+}
+
+export function formatPrice(amount: number): string {
+  const rounded = Math.round(amount * 100) / 100;
+  return `QAR ${Number.isInteger(rounded) ? rounded : rounded.toFixed(2)}`;
 }
 
 export function getDisplayPrice(
