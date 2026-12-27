@@ -1,0 +1,22 @@
+# Dependencies and build output
+/node_modules/
+/.next/
+/out/
+/build/
+/coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local configuration and credentials
+.env*
+!.env.example
+*.pem
+*.key
+/.vercel/
+
+# Local files
+.DS_Store
+*.log
+
+# Source frames for the retired burger animation
+/public/emberbun/

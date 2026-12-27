@@ -1,0 +1,350 @@
+{
+  "burgerLineup": [
+    {
+      "tag": "Best Seller",
+      "id": "beef-burger",
+      "name": "Beef Burger",
+      "nameAr": "برجر لحم",
+      "category": "burgers",
+      "price": "QAR 8",
+      "signaturePrice": null,
+      "description": "A beef patty with lettuce, tomato and our house sauce.",
+      "time": "8 min",
+      "image": "/menu/beef-burger.webp",
+      "sizes": [],
+      "descriptionAr": "قطعة لحم بقري مع الخس والطماطم وصلصة مقانيص."
+    },
+    {
+      "tag": "Popular",
+      "id": "magnum-chicken-burger",
+      "name": "Magnum Chicken Burger",
+      "nameAr": "برجر دجاج ماغنوم",
+      "category": "burger",
+      "price": "QAR 20",
+      "signaturePrice": null,
+      "description": "Fried chicken dipped in Magnum sauce with mayonnaise, slaw and pickles on brioche.",
+      "time": "12 min",
+      "image": "/menu/magnum-chicken-burger.webp",
+      "sizes": [],
+      "descriptionAr": "دجاج مقلي مغموس بصلصة ماغنوم مع المايونيز وسلطة الملفوف والمخلل في خبز البريوش."
+    },
+    {
+      "tag": "Rich and Earthy",
+      "id": "truffle-burger",
+      "name": "Truffle Burger",
+      "nameAr": "برجر الكمأة",
+      "category": "burgers",
+      "price": "QAR 25",
+      "signaturePrice": "QAR 35",
+      "description": "A beef burger with truffle, lettuce, tomato and house sauce.",
+      "time": "8 min",
+      "image": "/menu/truffle-burger.webp",
+      "sizes": [],
+      "descriptionAr": "برجر لحم بقري بالكمأة مع الخس والطماطم وصلصة مقانيص."
+    },
+    {
+      "tag": "Popular",
+      "id": "jungle-crispy-burger",
+      "name": "Jungle Crispy Burger",
+      "nameAr": "برجر جنغل المقرمش",
+      "category": "burger",
+      "price": "QAR 20",
+      "signaturePrice": null,
+      "description": "Crispy fried chicken on brioche with salad and sauce.",
+      "time": "15 min",
+      "image": "/menu/jungle-crispy-burger.webp",
+      "sizes": [],
+      "descriptionAr": "دجاج مقرمش مع السلطة والصلصة في خبز البريوش."
+    },
+    {
+      "tag": "New Arrival",
+      "id": "chipotle-burger",
+      "name": "Chipotle Burger",
+      "nameAr": "برجر تشيبوتل",
+      "category": "burgers",
+      "price": "QAR 18",
+      "signaturePrice": null,
+      "description": "A spicy chipotle burger with lettuce, tomato and house sauce.",
+      "time": "8 min",
+      "image": "/menu/chipotle-burger.webp",
+      "sizes": [],
+      "descriptionAr": "برجر تشيبوتلي حار مع الخس والطماطم وصلصة مقانيص."
+    },
+    {
+      "tag": "Popular",
+      "id": "beeri-beef-burger",
+      "name": "Beri Beef Burger",
+      "nameAr": "برجر بيري باللحم",
+      "category": "burger",
+      "price": "QAR 25",
+      "signaturePrice": null,
+      "description": "Grilled beef on a potato bun with lettuce and beef sauce, served with fries.",
+      "time": "12-15 min",
+      "image": "/menu/beeri-beef-burger.webp",
+      "sizes": [],
+      "descriptionAr": "لحم بقري مشوي في خبز البطاطس مع الخس وصلصة اللحم، يُقدّم مع البطاطس المقلية."
+    }
+  ],
+  "highlights": [
+    {
+      "id": "karak-tea",
+      "name": "Karak Tea",
+      "nameAr": "شاي كرك",
+      "category": "hotdrinks",
+      "price": "QAR 2",
+      "signaturePrice": "QAR 5",
+      "description": "Black tea brewed with cardamom and evaporated milk for a smooth, creamy finish.",
+      "time": "2-3 min",
+      "tag": "Most Loved",
+      "image": "/menu/karak-tea.webp",
+      "sizes": [
+        {
+          "label": "Medium",
+          "price": "QAR 2",
+          "labelAr": "وسط"
+        },
+        {
+          "label": "Large",
+          "price": "QAR 4",
+          "labelAr": "كبير"
+        }
+      ],
+      "descriptionAr": "شاي أسود يُحضّر مع الهيل والحليب المبخّر لمذاق غني وكريمي."
+    },
+    {
+      "id": "balaleet-sahan",
+      "name": "Balaleet",
+      "nameAr": "بلاليط",
+      "category": "heavy-dish",
+      "price": "QAR 10",
+      "signaturePrice": null,
+      "description": "Sweet vermicelli topped with ribbons of egg, caramelised pistachios and an edible flower.",
+      "time": "8 min",
+      "tag": "Popular",
+      "image": "/menu/balaleet-sahan.webp",
+      "sizes": [
+        {
+          "label": "Medium",
+          "price": "QAR 10",
+          "labelAr": "وسط"
+        },
+        {
+          "label": "Large",
+          "price": "QAR 20",
+          "labelAr": "كبير"
+        }
+      ],
+      "descriptionAr": "شعيرية حلوة مع شرائح البيض والفستق المكرمل وزهرة صالحة للأكل."
+    },
+    {
+      "id": "chapati-keema",
+      "name": "Chapati with Keema",
+      "nameAr": "شاباتي مع كيمة",
+      "category": "breakfast",
+      "price": "QAR 4",
+      "signaturePrice": "QAR 5",
+      "description": "Warm chapati filled with minced meat, onions, tomato, green chilli, masala and fresh coriander.",
+      "time": "4 min",
+      "tag": "Popular",
+      "image": "/menu/chapati-keema.webp",
+      "sizes": [],
+      "descriptionAr": "شباتي ساخن محشو باللحم المفروم والبصل والطماطم والفلفل الأخضر والماسالا والكزبرة الطازجة."
+    },
+    {
+      "id": "shakshooka-sahan",
+      "name": "Shakshooka Sahan",
+      "nameAr": "شكشوكة صحن",
+      "category": "starters",
+      "price": "QAR 12",
+      "signaturePrice": null,
+      "description": "Eggs scrambled in tomato sauce with green chilli, parsley and cream cheese. Served with two chapatis.",
+      "time": "10 min",
+      "tag": "Mqanes Favorite",
+      "image": "/menu/shakshooka-sahan.webp",
+      "sizes": [],
+      "descriptionAr": "بيض مخفوق بصلصة الطماطم مع الفلفل الأخضر والبقدونس والجبن الكريمي، يُقدّم مع قطعتين من الشباتي."
+    },
+    {
+      "id": "kibdah-sahan",
+      "name": "Kibdah Sahan",
+      "nameAr": "كبدة صحن",
+      "category": "breakfast",
+      "price": "QAR 18",
+      "signaturePrice": "QAR 35",
+      "description": "Lamb liver sautéed with onions, garlic and warm spices. Served sizzling with two chapatis.",
+      "time": "8 min",
+      "tag": "Beef Lover",
+      "image": "/menu/kibdah-sahan.webp",
+      "sizes": [],
+      "descriptionAr": "كبدة غنم مع البصل والثوم والبهارات، تُقدّم ساخنة مع قطعتين من الشباتي."
+    },
+    {
+      "id": "al-qirtath-pasta",
+      "name": "Al Qirtath Pasta",
+      "nameAr": "معكرونة القرطاث",
+      "category": "meals",
+      "price": "QAR 25",
+      "signaturePrice": "QAR 55",
+      "description": "Fusilli with chicken, mushrooms and peppers, finished with mozzarella, parmesan and cheddar.",
+      "time": "20 min",
+      "tag": "All Time favorite",
+      "image": "/menu/al-qirtath-pasta.webp",
+      "sizes": [
+        {
+          "label": "Small",
+          "price": "QAR 25",
+          "labelAr": "صغير"
+        },
+        {
+          "label": "Large",
+          "price": "QAR 40",
+          "labelAr": "كبير"
+        }
+      ],
+      "descriptionAr": "باستا فوسيلي بالدجاج والفطر والفلفل الرومي مع جبن الموزاريلا والبارميزان والشيدر."
+    },
+    {
+      "id": "shrimp-pasta",
+      "name": "Shrimp Pasta",
+      "nameAr": "معكرونة الروبيان",
+      "category": "pasta",
+      "price": "QAR 30",
+      "signaturePrice": "QAR 65",
+      "description": "Fusilli with shrimp, mushrooms and peppers in a three-cheese sauce.",
+      "time": "20 mins",
+      "tag": "Creamy and Crunchy",
+      "image": "/menu/shrimp-pasta.webp",
+      "sizes": [
+        {
+          "label": "Small",
+          "price": "QAR 30",
+          "labelAr": "صغير"
+        },
+        {
+          "label": "Large",
+          "price": "QAR 45",
+          "labelAr": "كبير"
+        }
+      ],
+      "descriptionAr": "باستا فوسيلي بالروبيان والفطر والفلفل الرومي بصلصة الأجبان الثلاثة."
+    },
+    {
+      "id": "sweet-al-ghaf",
+      "name": "Sweet Al Ghaf",
+      "nameAr": "حلى الغاف",
+      "category": "sweets",
+      "price": "QAR 8",
+      "signaturePrice": null,
+      "description": "Biscuits dipped in sweet cream and topped with fine vermicelli.",
+      "time": "Ready",
+      "tag": "Best Loved Appetizer",
+      "image": "/menu/sweet-al-ghaf.webp",
+      "sizes": [],
+      "descriptionAr": "بسكويت مغموس في الكريمة الحلوة ومزيّن بالشعيرية."
+    },
+    {
+      "id": "dallah-karak",
+      "name": "Dallah with Karak",
+      "nameAr": "دلة مع كرك",
+      "category": "mqanes market",
+      "price": "QAR 65",
+      "signaturePrice": null,
+      "description": "Our signature karak in a sharing dallah. Choose one litre or a litre and a half.",
+      "time": "Ready",
+      "tag": "Traditional and elegant",
+      "image": "/menu/dallah-karak.webp",
+      "sizes": [
+        {
+          "label": "1 Litre",
+          "price": "QAR 65",
+          "labelAr": "1 لتر"
+        },
+        {
+          "label": "1.5 Litre",
+          "price": "QAR 85",
+          "labelAr": "1.5 لتر"
+        }
+      ],
+      "descriptionAr": "كرك مقانيص في دلّة للمشاركة، بسعة لتر أو لتر ونصف."
+    },
+    {
+      "id": "breakfast-box",
+      "name": "Breakfast Box",
+      "nameAr": "صندوق الإفطار",
+      "category": "family-fav",
+      "price": "QAR 68",
+      "signaturePrice": null,
+      "description": "Balaleet, keema, kibdah and shakshooka with ten warm chapatis to share.",
+      "time": "15 min",
+      "tag": "Popular",
+      "image": "/menu/breakfast-box.webp",
+      "sizes": [],
+      "descriptionAr": "بلاليط وكيمة وكبدة وشكشوكة مع عشر قطع من الشباتي الساخن للمشاركة."
+    },
+    {
+      "id": "spanish-latte",
+      "name": "Spanish Latte",
+      "nameAr": "لاتيه إسباني",
+      "category": "coffee",
+      "price": "QAR 18",
+      "signaturePrice": "QAR 20",
+      "description": "A double espresso with sweetened milk. Served hot or over ice.",
+      "time": "2 min",
+      "tag": "Chilled and smooth",
+      "image": "/menu/spanish-latte.webp",
+      "sizes": [
+        {
+          "label": "Hot",
+          "price": "QAR 18",
+          "labelAr": "ساخن"
+        },
+        {
+          "label": "Cold",
+          "price": "QAR 18",
+          "labelAr": "بارد"
+        },
+        {
+          "label": "Spanish Bottle",
+          "price": "QAR 20",
+          "labelAr": "زجاجة سبانش لاتيه"
+        },
+        {
+          "label": "Spanish Latte 1L Bottle",
+          "price": "QAR 55",
+          "labelAr": "زجاجة سبانش لاتيه لتر"
+        }
+      ],
+      "descriptionAr": "جرعة إسبريسو مزدوجة مع الحليب المحلّى، ساخنة أو مثلجة."
+    },
+    {
+      "id": "iced-karkade",
+      "name": "Iced Karkade",
+      "nameAr": "كركديه مثلج",
+      "category": "cold-drinks",
+      "price": "QAR 12",
+      "signaturePrice": null,
+      "description": "A chilled hibiscus infusion with a tart, lightly sweet finish.",
+      "time": "Ready",
+      "tag": "Natural and sweet",
+      "image": "/menu/iced-karkade.webp",
+      "sizes": [
+        {
+          "label": "Small",
+          "price": "QAR 12",
+          "labelAr": "صغير"
+        },
+        {
+          "label": "Large",
+          "price": "QAR 24",
+          "labelAr": "كبير"
+        },
+        {
+          "label": "1L Bottle",
+          "price": "QAR 50",
+          "labelAr": "زجاجة لتر"
+        }
+      ],
+      "descriptionAr": "شراب كركديه مثلّج بمذاق حامض وحلاوة خفيفة."
+    }
+  ]
+}

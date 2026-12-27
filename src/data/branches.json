@@ -1,0 +1,531 @@
+[
+  {
+    "id": "branch-1",
+    "name": "Karak Mqanes - The Pearl",
+    "nameAr": "كرك مقانيص - اللؤلؤة",
+    "location": "Porto Arabia, The Pearl",
+    "locationAr": "بورتو أرابيا، اللؤلؤة",
+    "area": "The Pearl",
+    "areaAr": "اللؤلؤة",
+    "phone": "+974 4444 0439",
+    "hours": "6:00 AM - 1:00 AM",
+    "isSignature": true,
+    "coordinates": {
+      "lat": 25.3715,
+      "lng": 51.5435
+    }
+  },
+  {
+    "id": "branch-2",
+    "name": "Karak Mqanes - Ashgal West Bay",
+    "nameAr": "كرك مقانيص - أشغال الخليج الغربي",
+    "location": "West Bay Commercial District",
+    "locationAr": "منطقة الخليج الغربي التجارية",
+    "area": "West Bay",
+    "areaAr": "الخليج الغربي",
+    "phone": "+974 7796 6525",
+    "hours": "6:30 AM - 11:30 PM",
+    "isSignature": true,
+    "coordinates": {
+      "lat": 25.3194,
+      "lng": 51.5292
+    }
+  },
+  {
+    "id": "branch-3",
+    "name": "Karak Mqanes - Salwa Road",
+    "nameAr": "كرك مقانيص - شارع سلوى",
+    "location": "Near Salwa Road Intersection",
+    "locationAr": "بالقرب من تقاطع شارع سلوى",
+    "area": "Salwa Road",
+    "areaAr": "شارع سلوى",
+    "phone": "+974 3044 0089",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.2867,
+      "lng": 51.5332
+    }
+  },
+  {
+    "id": "branch-4",
+    "name": "Karak Mqanes - Lusail Night Market",
+    "nameAr": "كرك مقانيص - سوق لوسيل الليلي",
+    "location": "Lusail market area",
+    "locationAr": "منطقة سوق لوسيل",
+    "area": "Lusail",
+    "areaAr": "لوسيل",
+    "phone": "+974 7479 7449",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.4291,
+      "lng": 51.4973
+    }
+  },
+  {
+    "id": "branch-5",
+    "name": "Karak Mqanes - Al Wakra",
+    "nameAr": "كرك مقانيص - الوكرة",
+    "location": "Al Wakra",
+    "locationAr": "الوكرة",
+    "area": "Al Wakra",
+    "areaAr": "الوكرة",
+    "phone": "+974 4444 0421",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.1713,
+      "lng": 51.6052
+    }
+  },
+  {
+    "id": "branch-06",
+    "name": "Karak Mqanes - Umm Salal Ali",
+    "nameAr": "كرك مقانيص - أم صلال علي",
+    "location": "Umm Salal Ali, Qatar",
+    "locationAr": "أم صلال علي، قطر",
+    "area": "Umm Salal Ali",
+    "areaAr": "أم صلال علي",
+    "phone": "+974 7097 7723",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.46972,
+      "lng": 51.3975
+    }
+  },
+  {
+    "id": "branch-07",
+    "name": "Karak Mqanes - Al Shamal",
+    "nameAr": "كرك مقانيص - الشمال",
+    "location": "Madinat ash Shamal, Qatar",
+    "locationAr": "مدينة الشمال، قطر",
+    "area": "Al Shamal",
+    "areaAr": "الشمال",
+    "phone": "+974 5047 0999 / 4029 7697",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 26.1293,
+      "lng": 51.2009
+    }
+  },
+  {
+    "id": "branch-08",
+    "name": "Karak Mqanes - Zubarah",
+    "nameAr": "كرك مقانيص - الزبارة",
+    "location": "Al Zubarah, Qatar",
+    "locationAr": "الزبارة، قطر",
+    "area": "Zubarah",
+    "areaAr": "الزبارة",
+    "phone": "+974 6672 1308",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.97284,
+      "lng": 51.0406
+    }
+  },
+  {
+    "id": "branch-09",
+    "name": "Karak Mqanes - Al Shahaniya",
+    "nameAr": "كرك مقانيص - الشحانية",
+    "location": "Al Shahaniya, Qatar",
+    "locationAr": "الشحانية، قطر",
+    "area": "Al Shahaniya",
+    "areaAr": "الشحانية",
+    "phone": "+974 6609 8098",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.3684,
+      "lng": 51.2253
+    }
+  },
+  {
+    "id": "branch-10",
+    "name": "Karak Mqanes - Muaither",
+    "nameAr": "كرك مقانيص - معيذر",
+    "location": "Muaither, Al Rayyan, Qatar",
+    "locationAr": "معيذر، الريان، قطر",
+    "area": "Muaither",
+    "areaAr": "معيذر",
+    "phone": "+974 3377 7229 / 4444 0431",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.24479,
+      "lng": 51.42766
+    }
+  },
+  {
+    "id": "branch-11",
+    "name": "Karak Mqanes - Umm Salal Muhammed",
+    "nameAr": "كرك مقانيص - أم صلال محمد",
+    "location": "Umm Salal Mohammed, Qatar",
+    "locationAr": "أم صلال محمد، قطر",
+    "area": "Umm Salal Mohammed",
+    "areaAr": "أم صلال محمد",
+    "phone": "+974 3383 6333 / 4444 0436",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.4157,
+      "lng": 51.4063
+    }
+  },
+  {
+    "id": "branch-12",
+    "name": "Karak Mqanes - Ain Khalid",
+    "nameAr": "كرك مقانيص - عين خالد",
+    "location": "Ain Khalid, Doha, Qatar",
+    "locationAr": "عين خالد، الدوحة، قطر",
+    "area": "Ain Khalid",
+    "areaAr": "عين خالد",
+    "phone": "+974 6684 9666 / 4444 0438",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.2304,
+      "lng": 51.4573
+    }
+  },
+  {
+    "id": "branch-13",
+    "name": "Karak Mqanes - Bin Omran",
+    "nameAr": "كرك مقانيص - بن عمران",
+    "location": "Bin Omran, Doha, Qatar",
+    "locationAr": "بن عمران، الدوحة، قطر",
+    "area": "Bin Omran",
+    "areaAr": "بن عمران",
+    "phone": "+974 5089 2111 / 4444 0651",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.2635,
+      "lng": 51.4871
+    }
+  },
+  {
+    "id": "branch-14",
+    "name": "Karak Mqanes - Lusail Woqod",
+    "nameAr": "كرك مقانيص - لوسيل وقود",
+    "location": "Lusail Woqod, Lusail, Qatar",
+    "locationAr": "لوسيل وقود، لوسيل، قطر",
+    "area": "Lusail Woqod",
+    "areaAr": "لوسيل وقود",
+    "phone": "+974 3323 2533",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.4165,
+      "lng": 51.4895
+    }
+  },
+  {
+    "id": "branch-15",
+    "name": "Karak Mqanes - Old Airport",
+    "nameAr": "كرك مقانيص - المطار القديم",
+    "location": "Old Airport, Doha, Qatar",
+    "locationAr": "المطار القديم، الدوحة، قطر",
+    "area": "Old Airport",
+    "areaAr": "المطار القديم",
+    "phone": "+974 3111 5958 / 4444 0153",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.2854,
+      "lng": 51.531
+    }
+  },
+  {
+    "id": "branch-16",
+    "name": "Karak Mqanes - Qatar University Girls",
+    "nameAr": "كرك مقانيص - جامعة قطر للبنات",
+    "location": "Qatar University (Women's Campus), Doha, Qatar",
+    "locationAr": "جامعة قطر (حرم البنات)، الدوحة، قطر",
+    "area": "Qatar University",
+    "areaAr": "جامعة قطر",
+    "phone": "+974 5073 9555",
+    "hours": "Daily, 6:00 AM - 12:00 AM",
+    "coordinates": {
+      "lat": 25.3746,
+      "lng": 51.49
+    }
+  },
+  {
+    "id": "branch-17",
+    "name": "Karak Mqanes - Duhail",
+    "nameAr": "كرك مقانيص - دحيل",
+    "location": "Duhail, Doha, Qatar",
+    "locationAr": "دحيل، الدوحة، قطر",
+    "area": "Duhail",
+    "areaAr": "دحيل",
+    "phone": "+974 5049 4111",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.360819,
+      "lng": 51.464644
+    }
+  },
+  {
+    "id": "branch-18",
+    "name": "Karak Mqanes - Themaid",
+    "nameAr": "كرك مقانيص - الثمامة",
+    "location": "Al Themaid, Doha, Qatar",
+    "locationAr": "الثميد، الدوحة، قطر",
+    "area": "Themaid",
+    "areaAr": "الثميد",
+    "phone": "+974 6669 8669",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.35383,
+      "lng": 51.377567
+    }
+  },
+  {
+    "id": "branch-19",
+    "name": "Karak Mqanes - Ain Sanan",
+    "nameAr": "كرك مقانيص - عين سنان",
+    "location": "Ain Sinan, Qatar",
+    "locationAr": "عين سنان، قطر",
+    "area": "Ain Sanan",
+    "areaAr": "عين سنان",
+    "phone": "+974 3394 4459",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 26.0167,
+      "lng": 51.3333
+    }
+  },
+  {
+    "id": "branch-20",
+    "name": "Karak Mqanes - Al Nasr",
+    "nameAr": "كرك مقانيص - النصر",
+    "location": "Fereej Al Nasr, Doha, Qatar",
+    "locationAr": "فريج النصر، الدوحة، قطر",
+    "area": "Al Nasr",
+    "areaAr": "النصر",
+    "phone": "+974 7739 7763 / 4444 0657",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.269981,
+      "lng": 51.497038
+    }
+  },
+  {
+    "id": "branch-21",
+    "name": "Karak Mqanes - Lekhwiya",
+    "nameAr": "كرك مقانيص - لخوية",
+    "location": "Lekhwiya / ISF area, Duhail, Qatar",
+    "locationAr": "لخوية / منطقة قوة الأمن الداخلي، دحيل، قطر",
+    "area": "Lekhwiya",
+    "areaAr": "لخوية",
+    "phone": "+974 7007 0735",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.27523,
+      "lng": 51.4702
+    }
+  },
+  {
+    "id": "branch-22",
+    "name": "Karak Mqanes - Al Ahli Sports Club",
+    "nameAr": "كرك مقانيص - نادي الأهلي الرياضي",
+    "location": "Near Hamad bin Khalifa Stadium, Doha, Qatar",
+    "locationAr": "بالقرب من استاد حمد بن خليفة، الدوحة، قطر",
+    "area": "Al Ahli Sports Club",
+    "areaAr": "نادي الأهلي",
+    "phone": "+974 3078 1777",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.251133,
+      "lng": 51.534547
+    }
+  },
+  {
+    "id": "branch-23",
+    "name": "Karak Mqanes - Izghawa",
+    "nameAr": "كرك مقانيص - ازغوة",
+    "location": "Izghawa 51, Al Rayyan, Qatar",
+    "locationAr": "ازغوة 51، الريان، قطر",
+    "area": "Izghawa",
+    "areaAr": "ازغوة",
+    "phone": "+974 7001 0903",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.358489,
+      "lng": 51.429385
+    }
+  },
+  {
+    "id": "branch-24",
+    "name": "Karak Mqanes - Al Khor",
+    "nameAr": "كرك مقانيص - الخور",
+    "location": "Al Khor City, Qatar",
+    "locationAr": "مدينة الخور، قطر",
+    "area": "Al Khor",
+    "areaAr": "الخور",
+    "phone": "+974 3042 7999",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.680408,
+      "lng": 51.49685
+    }
+  },
+  {
+    "id": "branch-25",
+    "name": "Karak Mqanes - Bu Samra",
+    "nameAr": "كرك مقانيص - أبو سمرة",
+    "location": "Abu Samra (Bu Samra), Qatar–Saudi Border",
+    "locationAr": "أبو سمرة، الحدود القطرية السعودية",
+    "area": "Bu Samra",
+    "areaAr": "أبو سمرة",
+    "phone": "+974 3099 9691",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 24.73806,
+      "lng": 50.89528
+    }
+  },
+  {
+    "id": "branch-26",
+    "name": "Karak Mqanes - Rawdat Al Hamama",
+    "nameAr": "كرك مقانيص - روضة الحمامة",
+    "location": "Rawdat Al Hamama, Al Daayen, Qatar",
+    "locationAr": "روضة الحمامة، الدعين، قطر",
+    "area": "Rawdat Al Hamama",
+    "areaAr": "روضة الحمامة",
+    "phone": "+974 3110 7757",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.427265,
+      "lng": 51.450379
+    }
+  },
+  {
+    "id": "branch-27",
+    "name": "Karak Mqanes - Al Shafi Street",
+    "nameAr": "كرك مقانيص - شارع الشافعي",
+    "location": "Al Shafi Street, New Al Rayyan, Qatar",
+    "locationAr": "شارع الشافعي، الريان الجديد، قطر",
+    "area": "Al Shafi Street",
+    "areaAr": "شارع الشافعي",
+    "phone": "+974 7773 7912",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.295946,
+      "lng": 51.420169
+    }
+  },
+  {
+    "id": "branch-28",
+    "name": "Karak Mqanes - DECC Metro Station",
+    "nameAr": "كرك مقانيص - محطة مترو ديك",
+    "location": "DECC Metro Station, West Bay, Doha, Qatar",
+    "locationAr": "محطة مترو ديك، الخليج الغربي، الدوحة، قطر",
+    "area": "DECC Metro",
+    "areaAr": "مترو ديك",
+    "phone": "+974 3133 8700",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.323067,
+      "lng": 51.527559
+    }
+  },
+  {
+    "id": "branch-29",
+    "name": "Karak Mqanes - Doha Port",
+    "nameAr": "كرك مقانيص - ميناء الدوحة",
+    "location": "Doha Port district, Doha, Qatar",
+    "locationAr": "منطقة ميناء الدوحة، الدوحة، قطر",
+    "area": "Doha Port",
+    "areaAr": "ميناء الدوحة",
+    "phone": "+974 7007 7353",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.295,
+      "lng": 51.5439
+    }
+  },
+  {
+    "id": "branch-30",
+    "name": "Karak Mqanes - Lusail Marina",
+    "nameAr": "كرك مقانيص - مرسى لوسيل",
+    "location": "Lusail Marina Promenade, Lusail City, Qatar",
+    "locationAr": "كورنيش مرسى لوسيل، مدينة لوسيل، قطر",
+    "area": "Lusail Marina",
+    "areaAr": "مرسى لوسيل",
+    "phone": "+974 7727 6272",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.3986,
+      "lng": 51.4706
+    }
+  },
+  {
+    "id": "branch-31",
+    "name": "Karak Mqanes - Al Mearad Woqod Station",
+    "nameAr": "كرك مقانيص - محطة وقود المعراض",
+    "location": "Al Mearad-3 Woqod Petrol Station, Al Rayyan, Qatar",
+    "locationAr": "محطة وقود المعراض-3، الريان، قطر",
+    "area": "Al Mearad",
+    "areaAr": "المعراض",
+    "phone": "+974 7759 9234",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.248823,
+      "lng": 51.373451
+    }
+  },
+  {
+    "id": "branch-32",
+    "name": "Karak Mqanes - Qatar University Boys",
+    "nameAr": "كرك مقانيص - جامعة قطر للبنين",
+    "location": "Al Daayen Municipality, Al Khisan, Qatar",
+    "locationAr": "بلدية الدعين، الخيسان، قطر",
+    "area": "Al Daayen",
+    "areaAr": "الدعين",
+    "phone": "+974 3133 4955",
+    "hours": "Daily, 6:00 AM - 12:00 AM",
+    "coordinates": {
+      "lat": 25.3755,
+      "lng": 51.4887
+    }
+  },
+  {
+    "id": "branch-33",
+    "name": "Karak Mqanes - Shahaniya City",
+    "nameAr": "كرك مقانيص - مدينة الشحانية",
+    "location": "Shahaniya, Al Rayyan, Qatar",
+    "locationAr": "الشحانية، الريان، قطر",
+    "area": "Shahaniya",
+    "areaAr": "الشحانية",
+    "phone": "+974 3139 4945",
+    "hours": "24 Hours",
+    "coordinates": {
+      "lat": 25.4099,
+      "lng": 51.1855
+    }
+  },
+  {
+    "id": "branch-34",
+    "name": "Karak Mqanes - Doha Festival City (DFC)",
+    "nameAr": "كرك مقانيص - مدينة الدوحة المهرجانية",
+    "location": "Doha Festival City, Umm Salal Mohammed, Qatar",
+    "locationAr": "مدينة الدوحة المهرجانية، أم صلال محمد، قطر",
+    "area": "Doha Festival City",
+    "areaAr": "مدينة الدوحة المهرجانية",
+    "phone": "+974 3333 6538",
+    "hours": "Daily, 6:00 AM - 1:00 AM",
+    "isSignature": true,
+    "coordinates": {
+      "lat": 25.385,
+      "lng": 51.4422
+    }
+  },
+  {
+    "id": "branch-35",
+    "name": "Karak Mqanes - Place Vendome Mall",
+    "nameAr": "كرك مقانيص - بليس فندوم مول",
+    "location": "Wadi Al Gaeya, Lusail, Qatar",
+    "locationAr": "وادي القيعة، لوسيل، قطر",
+    "area": "Place Vendome Mall",
+    "areaAr": "بليس فندوم مول",
+    "phone": "+974 3118 1715",
+    "hours": "Daily, 6:00 AM - 1:00 AM",
+    "isSignature": true,
+    "coordinates": {
+      "lat": 25.404275,
+      "lng": 51.520762
+    }
+  }
+]
