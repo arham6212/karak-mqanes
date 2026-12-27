@@ -74,6 +74,10 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
         priceTier={priceTier}
         onChangeTier={setPriceTier}
         onClose={() => setSelectedItem(null)}
+        onShowBurgers={() => {
+          setMenuTab("burgers");
+          document.getElementById("menu")?.scrollIntoView();
+        }}
         onJumpToBranches={() => document.getElementById("branches")?.scrollIntoView()}
       />
       <SearchModal

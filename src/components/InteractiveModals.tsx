@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Clock, MapPin, Phone, Search, X } from "lucide-react";
 import {
   formatPhoneHref, getDisplayPrice, getMapsUrl, matchesBranch,
@@ -8,15 +8,17 @@ import {
 } from "@/lib/types";
 import { Price, branchHours, branchName, useArabic } from "./Language";
 import { TierToggle } from "./HomeSections";
+import BurgerStory from "./burger/BurgerStory";
 
 interface ModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-function ModalShell({ open, onClose, label, children }: ModalProps & {
+function ModalShell({ open, onClose, label, children, cinematic }: ModalProps & {
   label: string;
   children: React.ReactNode;
+  cinematic?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -33,7 +35,7 @@ function ModalShell({ open, onClose, label, children }: ModalProps & {
     <dialog
       ref={ref}
       aria-label={label}
-      className="km-modal"
+      className={cinematic ? "km-modal burger-dialog" : "km-modal"}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === ref.current) onClose(); }}
     >
@@ -50,15 +52,27 @@ function CloseButton({ label, onClose }: { label: string; onClose: () => void })
   );
 }
 
-export function ItemDetailModal({ item, priceTier, onChangeTier, onClose, onJumpToBranches }: {
+export function ItemDetailModal({ item, priceTier, onChangeTier, onClose, onJumpToBranches, onShowBurgers }: {
   item: HomeMenuItem | null;
   priceTier: PriceTier;
   onChangeTier: (tier: PriceTier) => void;
   onClose: () => void;
   onJumpToBranches: () => void;
+  onShowBurgers: () => void;
 }) {
   const ar = useArabic();
   const name = ar ? item?.nameAr : item?.name;
+  const [failed, setFailed] = useState(false);
+  const unavailable = useCallback(() => setFailed(true), []);
+  if (item?.id === "beef-burger" && !failed) {
+    return (
+      <ModalShell open cinematic label={name!} onClose={onClose}>
+        <BurgerStory item={item} onClose={onClose} onUnavailable={unavailable}
+          onFindBranch={() => { onClose(); onJumpToBranches(); }}
+          onShowBurgers={() => { onClose(); onShowBurgers(); }} />
+      </ModalShell>
+    );
+  }
   return (
     <ModalShell open={Boolean(item)} onClose={onClose} label={name ?? ""}>
       {item && (
