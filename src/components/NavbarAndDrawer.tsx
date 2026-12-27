@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useArabic } from "./Language";
 
 interface NavbarAndDrawerProps {
+  basketCount: number;
   onOpenSearch: () => void;
   onOpenOrderModal: () => void;
   onExplore: () => void;
@@ -29,6 +30,7 @@ export function Wordmark({ light = false }: { light?: boolean }) {
 }
 
 export default function NavbarAndDrawer({
+  basketCount,
   onOpenSearch,
   onOpenOrderModal,
   onExplore,
@@ -78,7 +80,8 @@ export default function NavbarAndDrawer({
             <Search size={21} aria-hidden="true" />
           </button>
           <button type="button" onClick={onOpenOrderModal} className="button button-dark header-order">
-            <ShoppingBag size={17} aria-hidden="true" /> {ar ? "اطلب الآن" : "Order now"}
+            <ShoppingBag size={17} aria-hidden="true" />
+            {basketCount ? (ar ? "السلة" : "Basket") + " (" + basketCount + ")" : ar ? "اطلب الآن" : "Order now"}
           </button>
           <button
             type="button"

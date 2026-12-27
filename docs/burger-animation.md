@@ -1,53 +1,53 @@
 # Karak Mqanes · Beef Burger
 
-Run `npm run dev`, open `/#burgers` and click **Beef Burger**. The same card appears in the homepage favourites. Visitors can play, pause, replay, drag up and down, scroll, use the seek bar or step by half a second with the arrow keys. **Home** and **End** seek to the limits. **Escape** closes the viewer. With reduced motion enabled, the presentation opens paused on the ingredient labels.
+Run `npm run dev`, open `/#burgers` and click **Beef Burger**. The same card appears in the homepage favourites. The showcase follows the Ember & Bun brief in the cinematic-scroll-websites skill, with custom food, branding, packaging and controls.
+
+## Demo
+
+- Play, pause, replay or drag the timeline. Scrolling and vertical drags move in either direction. Arrow keys step half a second. **Home** and **End** jump to the beginning and end. **Escape** closes the viewer.
+- Once the box has closed, scroll down, swipe up, press **Page Down** or select **Scroll for details**. The **Details** shortcut also opens the product sheet during playback.
+- Pick a quantity and choose **Add to basket**. The bag icon opens the basket. Changes persist on this browser when local storage is available. Only the Beef Burger is enabled for this prototype. The existing telephone and Talabat links remain separate ordering channels. Neither receives the basket automatically.
+- With reduced motion enabled, the showcase opens paused on the labelled layers. The product sheet and quantity controls remain available.
 
 ## Art direction
 
-The starting point was the Ember & Bun brief in the cinematic-scroll-websites skill. Its reference clips were unavailable. This version uses a single 16-second timeline, three-dimensional relief meshes with photographic textures, a procedural cheese pour and a stage rendered on canvas. Devices without WebGL get a simpler canvas treatment. The burger stays on screen as the surroundings change.
+The 16-second scene uses a reversible clock. Curved WebGL meshes carry the food textures. Canvas layers behind and in front of the burger render the stage, tray, lid and printed logos. Browsers without WebGL use simpler canvas lighting.
 
 | Time | Action |
 | --- | --- |
-| 0–3 s | The ingredients drop onto a toasted base and settle. |
-| 3–7 s | The crown lifts, house sauce spreads and garnishes scatter. |
-| 7–11 s | Four labels follow the separated layers, then the burger closes. |
-| 11–14 s | Warm cheddar flows over the crown. |
-| 14–16 s | The burger lands on the empty stone block. The button opens the burger menu. |
+| 0–3 s | The bottom bun, beef with cheddar, tomatoes and lettuce land in sequence. |
+| 3–7 s | A branded squeeze bottle dispenses house sauce. The top bun follows. |
+| 7–12 s | The burger separates into labelled layers and closes. |
+| 12–16 s | The tray slides under the burger. It settles inside, then the branded lid closes. |
 
-The price, preparation time, description, burger names, original card photo and wordmark come from the project. The photographed look, sauce effects, cheddar, garnish scatter, layer captions and line-up styling are creative choices for the pitch. The generated food imagery is illustrative. Confirm the recipe and product appearance with the restaurant before commercial publication.
+The price, preparation time, description, menu thumbnail and logos come from the project. The food images, garnish scatter, layer labels and yellow paperboard box are concepts for the pitch. The brand colours were informed by the [breakfast box](../public/menu/breakfast-box.webp). Confirm packaging and ingredients with the restaurant before using the artwork as a product representation.
 
 ## Verification
 
-Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample the timeline at 120 Hz across desktop, tablet and phone layouts. Run `npm run build` to verify the production bundle.
+Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample the motion at 120 Hz across six desktop, tablet and phone layouts. Run `npm run build` for the production bundle.
 
 ## Artwork and generation prompts
 
-The built-in image generation tool produced three images. The project serves them as WebP. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts.
+The built-in image generation tool produced the following three WebP assets. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts. The [black](../public/brand/logos/logo-new-black.png) and [white](../public/brand/logos/logo-new-white.png) marks are applied in the renderer.
 
 ### [Ingredient texture](../public/burger-story/ingredients.webp)
 
-Professional photorealistic food VFX asset sheet for a premium beef cheeseburger ad. One vertical 2:3 portrait transparent PNG, NO background, no table. Deconstruct a single amazing-looking cheeseburger into EXACTLY SIX independent horizontal bands of food, fully separated by generous, completely clear air gaps for cutting apart. Perfectly even front-on studio product shot, telephoto 100 mm, almost horizontal camera only 5 degrees above the table. Everything sharp from edge to edge with intricate realistic texture. Every single layer is photographed from exactly the same low viewpoint and at the SAME scale, width about 78% of frame width and horizontally centered. Keep all the edges well within the image and all six objects in perfect focus. Each piece has a natural, low, WIDE profile against transparent background.
-From top to bottom MUST SHOW:
-1. Single beautiful tall domed top half of a glazed glossy warm caramel-golden burger brioche bun with a generous natural scatter of real sesame seeds, detailed thin leathery crust, shiny highlights. Broad oval dome.
-2. A thick dollop of creamy orange pepper-flecked burger sauce spread wide like it would be under the bun, irregular glossy dripping edges. Only sauce, no bread.
-3. One broad ruffled layer of fresh curly crunchy green leaf lettuce, vivid natural curls, translucent fresh edges.
-4. Two very thin slightly overlapping slices of juicy ruby red tomato lying flat almost edge on, as in a burger. No leaves.
-5. One deliciously thick, beefy smashed patty with rough crispy lacy charred seared dark brown edges glistening with juices. Draped over this one beef patty, a square of molten gold American cheddar hugging the beef and dripping slightly down one corner and the front. The beef and cheese together as ONE piece. No bread.
-6. Only the bottom half of the same golden brioche bun, buttery toasted flat cut side up. Thin height. No filling.
-The pieces are NOT touching, with a full transparent gap between each component, no shadows on anything else. Moody cinematic real food styling. Rich, high contrast amber rim lighting on the upper right and a large warm softbox key from above left, deep warm shadows, photographed in studio for fine fast food advertising. No crumbs in air, no smoke, no other ingredients or disconnected bits, no labels, no text, no plate, no seeds in the air, no grids. Absolutely no extra food, no drawn outlines.
+Create a single VERTICAL portrait 2:3 cutout ingredient sheet with a transparent background for a documentary photograph of a real hamburger. Exactly SIX horizontal, separate rows, no other elements, the pieces do not touch. Professionally shot by a restaurant food photographer using a large diffuse window on the left and a white bounce; soft, low-contrast light, accurate texture, realistic handcrafted irregular edges. NO hot spots, no shiny or lacquered surfaces, no white reflections, absolutely no artificial gloss, no plastic or cartoon shapes, no CGI. Unretouched honest ingredients with slight imperfections. All six pieces from the SAME burger at the SAME size and shot from the exact same angle, camera almost horizontal at a shallow 5 degrees elevation, long 100 mm lens, everything sharp. Each piece is wide, centered, approximately 86% of image width, a realistic air gap above and below each piece. Each ingredient shown lying flat as on a burger.
+Row 1: the top half alone of a pale golden brown hand-baked sesame burger roll with a soft matte thin crust lightly dusted with flour, tiny wrinkles, scattered real white sesame seeds and a slightly darker lightly toasted top. Fluffy, flat cut bottom and natural rounded dome. NO egg wash, no glaze.
+Row 2: a shallow, WIDE, thin layer of muted light peach-colored house burger sauce spread horizontally to the width of the bun, naturally ruffled irregular edges, paprika specks. Sauce alone, like the layer under the bun.
+Row 3: a thin, wide layer of fresh green leaf lettuce with crinkled edges, natural darker green veins, crisp and irregular.
+Row 4: two flat thin tomato rounds slightly overlapping horizontally to together match bun width. Natural red, seen nearly edge on.
+Row 5: one delicious thin smashed beef patty with deep brown dry seared edges, multiple craggy natural crevices and fine crisp texture. A single SOFT MATTE THIN SQUARE slice of mild golden cheddar gently draping over the patty at one corner, sharp folded corner. NO liquid cheese, no drips, no shiny glaze. Meat and cheese as one.
+Row 6: bottom half of the same low round soft light golden bun, toasted cut face up, showing fluffy porous real bread crumb at the cut.
+All six food pieces are isolated with transparent air in between, precisely aligned in a straight column, no background, no shadows, no plates, no scattered crumbs, no text anywhere. No duplicate pieces.
+
+### [Two-piece box](../public/burger-story/box.webp)
+
+Create a photorealistic studio product photograph, portrait 2:3 transparent PNG, for a VFX compositing plate. Exactly two separate parts of a single square premium takeaway burger packaging box, the TOP LID floating a long way directly above the empty lower tray. TWO horizontal rows, same width, matching sizes, huge totally transparent gap in the middle. Box designed to hold a gourmet burger. Matte, warm, rich sunflower yellow printed offset on heavyweight fine textured paperboard with subtle realistic paper fibres, precision folded diagonal corner seams, tiny thumb cutout at front bottom center of lid. Unadorned brand-new packaging. Very clean solid YELLOW surfaces, NO printing, no design or patterns, NO WORDS OR LOGOS (applied later), no food. Soft, diffuse window light from upper left, slightly darker kraft paper edges, understated natural shadows only within the box. Looks like an expensive real life packaging design photograph. No external shadows, no table, no background.
+FRONT ELEVATION, straight towards the front wall flush, no visible side walls, long telephoto lens from about 12 degrees ABOVE, front face is a straight rectangle parallel with bottom edge of photograph. Both box halves must be completely visible with clear margin, each at 89% image width. Both in the same orientation, positioned exactly one above the other, aligned vertically, and realistic identical perspective. No tilt.
+TOP HALF OF IMAGE: The removable upper cover of the box alone, facing down and ready to be lowered onto the base. Show the flat sunny yellow square top viewed from slightly above, and a wide absolutely BLANK flat yellow front panel of the lid about 40% as tall as it is wide, extending DOWN from top to cover most of the burger when the box closes. Rectangular and straight, sides vertical, no protruding flaps. It is an inverted tray with the opening on the bottom, so the interior is not visible.
+BOTTOM HALF OF IMAGE: its matching EMPTY open lower square tray alone, facing up waiting for a burger. A medium depth paperboard box base with low straight front wall about 22% as high as it is wide, same yellow, warm natural unbleached kraft cardboard inside completely empty. Show inside of the base slightly. This is a two-piece lift-off lid box, NOT a hinged clamshell box. Exactly these two separated objects only, no extras.
 
 ### [Empty stage](../public/burger-story/stage.webp)
 
 One immaculate empty studio background plate for cinematic premium food advertising, ultra widescreen 16:9 landscape. Match the color grade, lighting and camera of this reference. REMOVE THE BURGER AND SAUCE AND ALL FOOD COMPLETELY. Show ONLY empty space and empty surface. Front-on shot from a slightly elevated viewpoint of a clean, very dark charcoal-black, finely textured matte slate counter occupying ONLY the lower 22 percent of frame with a softly blurred horizon. Provide a natural soft golden amber oval pool of grazing light in the middle of the counter near the bottom of the frame, a subtle reflection from the dark stone. Behind it, moody near-black espresso studio backdrop with low-key glowing warm amber backlight bloom at upper center-right softly fading to true black on the left, illuminated atmospheric smoky haze in the back, a few thin real wisps of steam backlit in the mid distance, cinematic photographic depth of field. Silky, restrained, exquisitely natural. Very dark all around the outer edges. No props, no food, no flour or fire, no logos, no corner, no words. One single empty photoreal background for compositing.
-
-### [Five burgers and an empty plinth](../public/burger-story/range.webp)
-
-Edit this commercial photograph to fix the missing spot in the back wall and the mark on the empty center plinth, maintaining the EXACT existing composition and five burgers. The background in and above the empty center-front block must be a continuous, smooth, rich dark espresso studio background, with NO black holes, silhouettes, or stains, and an absolutely clean EMPTY gently illuminated stone surface of the block in front. VERY IMPORTANT leave the center-front podium at 43% of width EMPTY. Keep all six dark basalt stone plinths at their original heights. Preserve exactly FIVE beautiful burgers in their original locations, succulent seared beef at left, fried chicken on its right, EMPTY BLACK stone podium next, then crispy chicken, then two beef burgers on the right. Enhance the realism and rich warm back light on their edges, glistening food, warm golden glossy toasted buns, neatly aligned. Preserve a very dark near black background and lots of dark negative empty space above for my graphics. Photorealistic high end premium burger ad, 16:9, NO text, no labels, no logos.
-
-## Optional studio shoot brief
-
-These are suggested directions for filming a future version with the restaurant's own products. The web presentation runs without video files.
-
-1. **Assembly** — One continuous shot, 16:9, 1080p, silent, no cuts. Low front angle, dark espresso studio and slate counter, soft light from upper left and warm amber rim from upper right. Let the patty, tomato, lettuce and sesame bun land in sequence on a toasted base, with slight compression and crumbs on impact. Keep the left third dark and empty.
-2. **House sauce and layers** — Continue seamlessly from the assembled burger. The top bun lifts beyond the frame. A red squeeze bottle pipes house sauce in a small arc, scattering pickle slices and onion rings. Withdraw the nozzle and pull back as the same ingredients separate vertically, leaving air between them. Hold with clear margins for labels. One continuous shot, 16:9, 1080p, silent, no text.
-3. **Finish** — Start with the same separated layers. Drop the layers back together. Pour warm cheddar in a thin stream onto the bun and let it run into uneven rivulets. Pull back with the burger intact and place it on the empty front plinth among five other burgers. Hold on the complete range. One continuous shot, 16:9, 1080p, silent, no cuts or text.

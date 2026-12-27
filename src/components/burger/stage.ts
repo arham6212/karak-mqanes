@@ -1,12 +1,21 @@
 import { clamp, ease, mix, type Frame } from "./motion";
 
-const sources = ["stage", "ingredients", "squeeze-bottle", "pickle", "onion-ring", "range"];
+const sources = [
+  "stage",
+  "ingredients",
+  "squeeze-bottle",
+  "pickle",
+  "onion-ring",
+  "box",
+  "/brand/logos/logo-new-black.png",
+  "/brand/logos/logo-new-white.png",
+];
 let loading: Promise<HTMLImageElement[]> | undefined;
 export function prepareBurger() {
   return (loading ??= Promise.all(
     sources.map(async (name) => {
       const img = new Image();
-      img.src = "/burger-story/" + name + ".webp";
+      img.src = name.startsWith("/") ? name : "/burger-story/" + name + ".webp";
       await img.decode();
       return img;
     }),
@@ -20,25 +29,28 @@ export function prepareBurger() {
 // trajectory, even if the viewer scrubs backwards or resizes the window.
 const random = (n: number) => Math.abs(Math.sin(n * 535.33 + 23.412) * 415.753) % 1;
 
-function spout(ctx: CanvasRenderingContext2D, bottle: HTMLImageElement, f: Frame) {
+function spout(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: Frame) {
   const { t, d, x, y, h } = f;
-  if (t < 3.55 || t > 6.13) return;
-  const enter = ease(t, 3.55, 4.25) * (1 - ease(t, 5.52, 6.13));
+  const bottle = images[2];
+  if (t < 3.17 || t > 6.13) return;
+  const enter = ease(t, 3.17, 4.25) * (1 - ease(t, 5.52, 6.13));
   const off = (u: number) => d * 0.088 * Math.sin(6.24 * (u - 4.51)) * ease(u, 4.12, 4.5);
-  const tip = mix(-0.12 * d, y - 0.873 * d, enter) + 0.026 * d * Math.sin(6 * t);
+  const tip = mix(-0.12 * d, y - 0.797 * d, enter) + 0.026 * d * Math.sin(6 * t);
   ctx.save();
   ctx.translate(x + off(t), tip);
   ctx.rotate((1 - enter) * 0.42 + 0.033 * Math.cos(6.24 * (t - 4.51)));
-  const bh = Math.max(0.85 * d, 0.46 * h);
+  const bh = Math.max(0.84 * d, 0.435 * h);
   const bw = (bh * bottle.width) / bottle.height;
   ctx.drawImage(bottle, -bw * 0.5, -bh, bw, bh);
+  ctx.globalAlpha = 0.95;
+  ctx.drawImage(images[7], 108, 96, 488, 214, -bw * 0.451, -bh * 0.447, bw * 0.902, bw * 0.396);
   ctx.restore();
   if (t < 4.08 || t > 5.6) return;
 
   const gap = y - 0.49 * d - tip;
   const start = clamp((t - 5.36) / 0.24) ** 2;
   const end = clamp((t - 4.08) / 0.188) ** 2;
-  const width = 0.039 * d * (1 - 0.75 * start);
+  const width = 0.034 * d * (1 - 0.75 * start);
   ctx.save();
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -47,10 +59,10 @@ function spout(ctx: CanvasRenderingContext2D, bottle: HTMLImageElement, f: Frame
     ctx.lineTo(x + off(t - q * 0.21) + q * d * 0.009 * Math.sin(18 * q - 13 * t), tip + gap * q - 1);
   }
   for (const [color, scale, dx] of [
-    ["#b05a1c", 1, 0],
-    ["#f59647", 0.84, -0.06],
-    ["#ffbb7c", 0.54, -0.17],
-    ["#ffdfac", 0.17, -0.26],
+    ["#a05834", 1, 0],
+    ["#d88e63", 0.84, -0.06],
+    ["#edaf87", 0.54, -0.17],
+    ["#f6cda8", 0.17, -0.26],
   ] as const) {
     ctx.save();
     ctx.translate(width * dx, 0);
@@ -86,12 +98,12 @@ function scatter(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: F
 }
 
 function flecks(ctx: CanvasRenderingContext2D, f: Frame) {
-  const { t, x, y, d, w, h, land } = f;
+  const { t, x, y, d, w, h, lift } = f;
   ctx.save();
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 22; i++) {
     const age = (random(i) + t * (0.028 + random(i + 10) * 0.045)) % 1;
     const size = (0.5 + random(i * 4.3) * 1.55) * Math.min(h / 820, 1.2);
-    ctx.globalAlpha = (1 - land) * Math.sin(age * Math.PI) * random(i + 23) * 0.65;
+    ctx.globalAlpha = (1 - lift) * Math.sin(age * Math.PI) * random(i + 23) * 0.65;
     ctx.fillStyle = i % 3 ? "#ffb45b" : "#ffe9ac";
     ctx.beginPath();
     ctx.arc(
@@ -103,11 +115,11 @@ function flecks(ctx: CanvasRenderingContext2D, f: Frame) {
     );
     ctx.fill();
   }
-  for (const event of [1.28, 2.57, 4.7, 10.77]) {
+  for (const event of [0.65, 1.45, 4.7, 6.74, 11.41]) {
     const burst = event === 4.7;
     const time = (t - event) / (burst ? 1.72 : 0.94);
     if (time < 0 || time > 1) continue;
-    for (let i = 0; i < (burst ? 98 : 40); i++) {
+    for (let i = 0; i < (burst ? 48 : 22); i++) {
       const q = time * 1.3 - random(i) * 0.27;
       if (q < 0 || q > 1) continue;
       const speed = random(i + 8.2);
@@ -125,62 +137,92 @@ function flecks(ctx: CanvasRenderingContext2D, f: Frame) {
   ctx.restore();
 }
 
+function shadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  opacity: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(width, height);
+  ctx.globalAlpha = opacity;
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  gradient.addColorStop(0, "#0a0501");
+  gradient.addColorStop(0.48, "rgba(6,3,0,.92)");
+  gradient.addColorStop(1, "rgba(6,3,0,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
 export function drawStage(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], frame: Frame) {
-  const { w, h, d, t, x, y, land, plateW, plateH, plateY, phone } = frame;
+  const { w, h, t, x, y, d, floor, lift, settle, slide, boxX, boxY, boxW } = frame;
   ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0);
   ctx.fillStyle = "#0d0906";
   ctx.fillRect(0, 0, w, h);
-  const stageWidth = Math.max(w, h * 1.777) * (1 + 0.068 * ease(t, 0, 5) - 0.045 * ease(t, 5, 7));
+  const stageWidth = Math.max(w, h * 1.777) * (1 + 0.051 * ease(t, 0, 5) - 0.045 * ease(t, 5, 8));
   const stageHeight = stageWidth / 1.777;
-  const floor = h * (phone ? 0.768 : 0.825);
-  ctx.globalAlpha = 1 - land;
-  if (land < 1)
-    ctx.drawImage(images[0], (w - stageWidth) / 2, floor - stageHeight * 0.846, stageWidth, stageHeight);
-  if (land > 0) {
-    ctx.globalAlpha = ease(land, 0, 0.97);
-    ctx.drawImage(images[5], (w - plateW) / 2, plateY, plateW, plateH);
-    // Extend the studio darkness into the unused space around the wide shot.
-    const shade = ctx.createLinearGradient(0, plateY, 0, plateY + plateH);
-    shade.addColorStop(0, "#0d0906");
-    shade.addColorStop(0.29, "rgba(13,9,6,0)");
-    shade.addColorStop(0.87, "rgba(13,9,6,0)");
-    shade.addColorStop(1, "#0d0906");
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, plateY - 1, w, plateH + 2);
-    if (plateW < w) {
-      const left = (w - plateW) / 2;
-      const sides = ctx.createLinearGradient(left, 0, w - left, 0);
-      sides.addColorStop(0, "#0d0906");
-      sides.addColorStop(0.04, "rgba(13,9,6,0)");
-      sides.addColorStop(0.96, "rgba(13,9,6,0)");
-      sides.addColorStop(1, "#0d0906");
-      ctx.fillStyle = sides;
-      ctx.fillRect(0, 0, w, h);
-    }
+  ctx.drawImage(images[0], (w - stageWidth) / 2, floor - stageHeight * 0.846, stageWidth, stageHeight);
+  const horizon = ctx.createLinearGradient(0, floor + 0.035 * h, 0, floor + 0.147 * h);
+  horizon.addColorStop(0, "rgba(13,9,6,0)");
+  horizon.addColorStop(1, "#0d0906");
+  ctx.fillStyle = horizon;
+  ctx.fillRect(0, floor + 0.035 * h, w, h);
+  const light = (1 - lift) * (1 - 0.72 * clamp((floor - y) / (0.25 * h)));
+  shadow(ctx, x - 0.14 * d, floor, 0.91 * d, 0.107 * d, light * 0.66);
+  shadow(ctx, x, floor - 0.01 * d, 0.576 * d, 0.065 * d, light);
+  flecks(ctx, frame);
+  spout(ctx, images, frame);
+  scatter(ctx, images, frame);
+  if (slide > 0) {
+    shadow(ctx, boxX, boxY, boxW * 0.82, boxW * 0.082, 0.93);
+    // Rear wall and inside of the tray, behind the burger.
+    ctx.drawImage(
+      images[5],
+      25,
+      1070,
+      970,
+      409,
+      boxX - boxW * 0.5,
+      boxY - boxW * 0.422,
+      boxW,
+      boxW * 0.422,
+    );
+    shadow(ctx, boxX, boxY - boxW * 0.211, boxW * 0.4, boxW * 0.1, 0.22 + 0.65 * settle);
   }
-  ctx.globalAlpha = 1;
-  // Soft pool of light, long cast shadow and a tight contact patch.
+}
+
+// Front lip, lid and wordmark share one transform so they stay registered
+// even while the cover is moving, rotating or being scrubbed backwards.
+export function drawCover(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], frame: Frame) {
+  const { w, h, boxW, boxX, boxY, lid, lidY, slide } = frame;
+  ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (slide === 0) return;
   ctx.save();
-  ctx.translate(x, floor * (1 - land) + land * (plateY + 0.838 * plateH));
-  ctx.scale(d, d);
-  ctx.globalAlpha = 1 - 0.82 * Math.sin(Math.PI * land);
-  for (const [dx, sy, rx, ry, strength] of [
-    [-0.18, -0.004, 0.96, 0.099, 0.66],
-    [0, -0.019, 0.584, 0.069, 1],
-  ]) {
-    ctx.save();
-    ctx.translate(dx, sy);
-    ctx.scale(rx, ry);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    shadow.addColorStop(0, "rgba(0,0,0," + strength + ")");
-    shadow.addColorStop(0.54, "rgba(0,0,0," + strength * 0.9 + ")");
-    shadow.addColorStop(1, "transparent");
+  ctx.translate(boxX, boxY);
+  ctx.scale(boxW, boxW);
+  ctx.drawImage(images[5], 25, 1289, 970, 190, -0.5, -0.196, 1, 0.196);
+  if (lid > 0) {
+    const gap = (boxY - lidY) / boxW - 0.165;
+    const shadow = ctx.createLinearGradient(0, -0.18, 0, -0.08);
+    shadow.addColorStop(0, "rgba(75,35,0,.55)");
+    shadow.addColorStop(1, "rgba(75,35,0,0)");
     ctx.fillStyle = shadow;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
+    ctx.globalAlpha = 1 - ease(gap, 0, 0.19);
+    ctx.fillRect(-0.494, -0.18, 0.988, 0.11);
+    ctx.globalAlpha = 1;
+    ctx.translate(0, (lidY - boxY) / boxW);
+    ctx.rotate(-0.06 * (1 - lid));
+    ctx.drawImage(images[5], 23, 80, 974, 520, -0.514, -0.58, 1.028, 0.58);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.91;
+    ctx.drawImage(images[6], 108, 96, 488, 214, -0.222, -0.259, 0.444, 0.195);
+    // The falcon emblem printed in perspective on the top panel.
+    ctx.drawImage(images[6], 241, 97, 178, 170, -0.167, -0.51, 0.334, 0.136);
   }
   ctx.restore();
-  flecks(ctx, frame);
-  spout(ctx, images[2], frame);
-  scatter(ctx, images, frame);
 }

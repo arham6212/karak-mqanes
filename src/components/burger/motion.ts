@@ -1,7 +1,6 @@
-// Seconds on a single reversible timeline. Positions are in burger diameters
-// above the contact point until the last projection into CSS pixels.
+// The food, box, shadows and labels are all sampled from this clock, in seconds.
 export const duration = 16;
-export const stops = [0, 8.4, 12.92, duration];
+export const revealTime = 9.1;
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const mix = (a: number, b: number, s: number) => a + (b - a) * s;
 export function ease(x: number, from: number, to: number) {
@@ -12,109 +11,108 @@ export function ease(x: number, from: number, to: number) {
 export const names = ["base", "beef", "tomato", "lettuce", "sauce", "bun"] as const;
 export type Piece = (typeof names)[number];
 
-// The six surfaces share a single texture, shot from the same camera.
 const parts = {
-  // source rectangle     resting y, floating y, width, height, drop start & impact
-  base: [45, 1310, 934, 221, 0.094, 0.094, 0.938, 0.203, 0, 0],
-  beef: [25, 1002, 974, 302, 0.253, 0.502, 1.03, 0.276, 0.64, 1.28],
-  tomato: [36, 833, 950, 157, 0.381, 0.846, 0.951, 0.147, 1.02, 1.72],
-  lettuce: [18, 588, 988, 235, 0.467, 1.16, 1.06, 0.222, 1.36, 2.1],
-  sauce: [36, 384, 956, 201, 0.543, 1.47, 0.93, 0.172, 0, 0],
-  bun: [46, 0, 932, 356, 0.726, 1.91, 0.965, 0.369, 1.74, 2.57],
+  // Atlas crop, stacked and floating heights, size (burger widths), entrance and landing.
+  base: [35, 1260, 939, 248, 0.105, 0.105, 0.935, 0.228, 0, 0.65],
+  beef: [22, 1010, 974, 232, 0.256, 0.49, 1.022, 0.246, 0.62, 1.45],
+  tomato: [40, 850, 932, 155, 0.366, 0.8, 0.949, 0.125, 1.41, 2.21],
+  lettuce: [32, 609, 964, 214, 0.44, 1.1, 1.035, 0.187, 2.19, 3.04],
+  sauce: [34, 440, 945, 132, 0.501, 1.39, 0.911, 0.113, 0, 0],
+  bun: [26, 34, 961, 356, 0.685, 1.82, 0.975, 0.356, 5.94, 6.74],
 };
 export const textureRect = (id: Piece) => parts[id].slice(0, 4);
 
-// Acceleration under gravity, followed by two small, damped rebounds.
-// The closing pass uses the same trajectories but slightly less hang time.
 function fall(t: number, from: number, hit: number) {
   if (t < hit) return 1 - clamp((t - from) / (hit - from)) ** 2;
   const dt = (t - hit) / (hit - from);
-  return 0.071 * Math.abs(Math.sin(dt * 15)) * Math.exp(-9 * dt);
+  return 0.042 * Math.abs(Math.sin(dt * 16)) * Math.exp(-10 * dt);
 }
 
 export function frameAt(t: number, w: number, h: number) {
   const phone = w / h < 1.08;
-  const open = ease(t, 5.64, 7.32);
-  // Keep the camera back until the top bun has started its descent.
-  const close = ease(t, 10.26, 11.47);
-  const labels = ease(t, 7.04, 7.82) * (1 - ease(t, 9.3, 9.81));
-  const land = ease(t, 14.02, 15.58);
-  const plateW = Math.min(w, h * 1.78);
-  const plateH = (plateW * 941) / 1672;
-  const plateY = (h - plateH) / 2 + (phone ? 0.028 : -0.015) * h;
-  const compact = ease(t, 1.74, 3.15) * (1 - open) + close;
+  const open = ease(t, 6.91, 8.46);
+  const close = ease(t, 10.72, 11.94);
+  const labels = ease(t, 8.04, 8.81) * (1 - ease(t, 9.95, 10.36));
+  const reveal = open * (1 - ease(t, 10.24, 11.6));
   const pour = ease(t, 4.25, 5.47);
-  const lift = ease(t, 3.07, 3.87) * (1 - ease(t, 6.03, 7.37));
-  const focus = ease(t, 3, 4.37) * (1 - open);
-  const reveal = open * (1 - ease(t, 9.67, 11.14));
-  const wide = Math.min(w * 0.37, h * 0.559);
-  const portrait = Math.min(w * 0.824, h * 0.452);
+  const floor = h * (phone ? 0.728 : 0.782);
+  const wide = phone ? Math.min(w * 0.81, h * 0.535) : Math.min(w * 0.52, h * 0.618);
+  const exploded = phone ? Math.min(w * 0.497, h * 0.273) : Math.min(w * 0.305, h * 0.336);
+  const scale = 0.936 + 0.064 * ease(t, 0.5, 4.8) + 0.035 * ease(t, 10, 12);
+  const stack = mix(wide * scale, exploded, open - close);
 
-  const exploded = phone ? Math.min(w * 0.49, h * 0.242) : Math.min(w * 0.29, h * 0.342);
-  const initial = phone ? Math.min(w * 0.65, h * 0.276) : Math.min(w * 0.322, h * 0.383);
-  let d = mix(mix(initial, exploded, open), phone ? portrait : wide, compact);
-  d *= 1 + 0.048 * focus + 0.037 * ease(t, 11.15, 13.95);
-  const x = mix(w * (phone ? 0.5 - 0.131 * reveal : 0.512), (w - plateW) / 2 + 0.428 * plateW, land);
-  const y = mix(
-    h * (phone ? 0.763 : 0.819) - Math.sin(land * Math.PI) * 0.06 * h,
-    plateY + 0.838 * plateH,
-    land,
-  );
-  d = mix(d, 0.178 * plateW, land);
+  // The tray slides under the airborne burger. The front wall sits on a
+  // separate plane, so the base passes behind it as it sinks into the tray.
+  const lift = ease(t, 12, 13.16);
+  const settle = ease(t, 13.22, 14.28);
+  const slide = ease(t, 12.43, 13.56);
+  const lid = ease(t, 14.29, 15.55);
+  const boxW = Math.min(w * 0.814, h * 0.73) * (1 + 0.028 * ease(t, 14, 16));
+  const boxX = mix(w + 0.53 * boxW, 0.5 * w, slide);
+  const boxY = floor + 0.006 * boxW * ease(t, 15.46, 15.55) * (1 - ease(t, 15.55, 15.74));
+  const lidY =
+    mix(-0.12 * boxW, boxY - 0.165 * boxW, lid) -
+    0.008 * boxW * ease(t, 15.55, 15.63) * (1 - ease(t, 15.63, 15.78));
+  const d = mix(stack, boxW * 0.61, lift);
+  const x = w * (0.5 - (phone ? 0.138 : 0) * reveal) - d * 0.105 * Math.sin(Math.PI * ease(t, 12, 14.28));
+  const y = floor - boxW * (0.38 * lift - 0.238 * settle);
   const layer = (id: Piece, i: number) => {
     const [, , , , resting, high, width, height, from, hit] = parts[id];
-    const isBun = id === "bun";
-    const isSauce = id === "sauce";
-    const start = isBun ? 1.666 : high;
     const drop = hit ? fall(t, from, hit) : 0;
-    const fallTime = 10.06 + (i - 1) * 0.194;
-    const endDrop = fall(t, fallTime - 0.581, fallTime);
-    const rising = ease(t, 5.57 + i * 0.087, 7.04 + i * 0.078);
-    const float = drop + rising * endDrop;
+    const fallTime = 10.61 + (i - 1) * 0.201;
+    const rising = i ? ease(t, 6.97 + (5 - i) * 0.074, 8.31 + (5 - i) * 0.067) : 0;
+    const floating = rising * fall(t, fallTime - 0.59, fallTime);
     const pulse = Math.sin(t * 2.14 + i * 1.51);
-    const air = (start - resting) * drop + (high - resting) * rising * endDrop;
-    const up = isBun ? lift * ((h / d) * 0.78) : 0;
-    const lean = i === 0 ? 0 : float * (0.032 * Math.cos(i * 4.6) + pulse * 0.018);
-    const depth = float * 0.08 * Math.sin(i * 5 + t * 1.12);
+    const air = floating * (high - resting + 0.018 * pulse);
+    // Each piece starts entirely above the crop. Only the roll base is in
+    // view on the first beat, with the sauce growing from the first drop.
+    const distance = i ? y + d * (height * 0.84 - 0.94 * resting) : Math.min(h * 0.27, d * 0.64);
+    const travel = drop * distance;
     const compression = (at: number) =>
-      ease(t, at - 0.025, at + 0.015) * Math.exp(-Math.max(0, t - at - 0.015) * 16);
+      ease(t, at - 0.02, at + 0.02) * Math.exp(-Math.max(0, t - at - 0.02) * 19);
     const impact = Math.max(hit ? compression(hit) : 0, i ? compression(fallTime) : 0);
-    const size = d * (1 + 0.035 * depth);
-    const sauceWidth = Math.pow(pour, 0.58);
-    const px = x + size * (lean + (isBun ? -0.045 * lift : 0));
-    const py =
-      y -
-      size *
-        (resting +
-          air +
-          up +
-          pulse * float * 0.019 -
-          0.012 * impact -
-          (isBun ? 0.044 * (1 - pour) : 0) -
-          (isSauce ? 0.027 * (1 - pour) : 0));
     const wave = Math.sin(t * 0.87 + i * 0.45);
+    const moving = drop + floating;
+    const size = d * (1 - 0.06 * drop);
     return {
       id,
-      x: px,
-      y: py,
-      w: size * width * (isSauce ? sauceWidth : 1),
-      h: size * height * (1 - impact * 0.055) * (isSauce ? Math.sqrt(pour) : 1),
-      roll: float * (0.058 * Math.sin(i * 4.8) + 0.03 * pulse) - (isBun ? lift * 0.198 : 0),
-      pitch: float * 0.12 * wave + (isBun ? lift * 0.39 : 0),
-      yaw: (0.081 * Math.sin(0.82 * t) + float * 0.13 * wave) * (1 - land),
+      x: x + size * moving * (0.027 * Math.cos(i * 4.6) + pulse * 0.019),
+      y: y - travel - size * (resting + air - 0.009 * impact),
+      w: size * width * (id === "sauce" ? Math.pow(pour, 0.58) : 1),
+      h: size * height * (1 - impact * 0.055) * (id === "sauce" ? Math.sqrt(pour) : 1),
+      roll: moving * (0.109 * Math.sin(i * 4.8) + 0.047 * pulse) + 0.035 * Math.sin(Math.PI * lift),
+      pitch: moving * 0.15 * wave,
+      yaw: (0.068 * Math.sin(0.82 * t) + moving * 0.13 * wave) * (1 - lift),
       contact: 0,
     };
   };
-
   const pieces = names.map(layer);
   for (let i = 0; i < pieces.length - 1; i++) {
-    const p = pieces[i];
-    const above = pieces[i + (i === 3 && !pour ? 2 : 1)];
+    const p = pieces[i],
+      above = pieces[i + 1];
     const gap = p.y - p.h * 0.5 - above.y - above.h * 0.5;
     p.contact = (1 - ease(gap / d, -0.05, 0.125)) * (above.id === "sauce" ? pour : 1);
   }
-
-  return { t, w, h, d, x, y, pieces, phone, labels, land, plateW, plateH, plateY };
+  return {
+    t,
+    w,
+    h,
+    d,
+    x,
+    y,
+    pieces,
+    phone,
+    labels,
+    floor,
+    lift,
+    settle,
+    slide,
+    lid,
+    boxW,
+    boxX,
+    boxY,
+    lidY,
+  };
 }
 export type Frame = ReturnType<typeof frameAt>;
 export type Surface = Frame["pieces"][number];

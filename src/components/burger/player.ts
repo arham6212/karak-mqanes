@@ -1,87 +1,50 @@
-import { clamp, duration, ease, frameAt, stops, type Frame } from "./motion";
-import { drawStage } from "./stage";
+import { clamp, duration, ease, frameAt, revealTime, type Frame } from "./motion";
+import { drawStage, drawCover } from "./stage";
 import type { Renderer } from "./surfaces";
 
 export type Playback = "loading" | "playing" | "paused" | "finished";
-
-// Positions on the photographed plinths, in left-to-right picture order.
-const positions = [
-  [0.107, 0.531],
-  [0.28, 0.44],
-  [0.428, 0.53],
-  [0.58, 0.38],
-  [0.74, 0.55],
-  [0.9, 0.448],
-];
 const labelLayers = [5, 4, 3, 1];
 
 function captions(root: HTMLElement) {
   const notes = Array.from(root.querySelectorAll<HTMLElement>(".burger-note"));
-  const tags = Array.from(root.querySelectorAll<HTMLElement>(".burger-tag"));
-  const title = root.querySelector<HTMLElement>(".burger-title")!;
-  const outro = root.querySelector<HTMLElement>(".burger-outro")!;
   const rail = root.querySelector<HTMLInputElement>("input")!;
-  const clock = root.querySelector<HTMLElement>("time")!;
-  const chapters = Array.from(root.querySelectorAll<HTMLButtonElement>(".burger-chapters button"));
-  let active = -1;
-  return (frame: Frame) => {
-    const { t, w, phone, pieces, labels, plateW, plateH, plateY, land } = frame;
-    const clear = phone
-      ? 1 - ease(t, 2.91, 3.33) + ease(t, 7.19, 7.73) - ease(t, 10.32, 11.15)
-      : 1 - ease(t, 4.27, 4.87) + ease(t, 5.96, 6.64) - ease(t, 13.77, 14.46);
-    title.style.opacity = String(clamp(clear));
-    outro.style.opacity = String(ease(land, 0.48, 0.98));
+  return ({ t, w, phone, pieces, labels }: Frame) => {
     if (labels || notes[0].style.opacity !== "0") {
       notes.forEach((note, i) => {
         const piece = pieces[labelLayers[i]];
         const start = piece.x + piece.w * 0.5 + w * 0.014;
-        const span = w * (phone ? 0.715 : 0.741) - start;
+        const span = w * (phone ? 0.705 : 0.728) - start;
         const progress = ease(labels, 0.1 * i, 0.66 + 0.1 * i);
         note.style.transform = "translate3d(" + start + "px," + piece.y + "px,0)";
         note.style.setProperty("--stem", Math.max(0, span) * progress + "px");
         note.style.opacity = String(progress);
       });
     }
-    if (land || tags[0].style.opacity !== "0") {
-      tags.forEach((tag, i) => {
-        const [u, v] = positions[i];
-        const x = (w - plateW) / 2 + u * plateW;
-        const y = plateY + v * plateH;
-        tag.style.transform = "translate3d(" + x + "px," + y + "px,0) translate(-50%,-100%)";
-        tag.style.opacity = String(ease(land, 0.68 + i * 0.035, 0.825 + i * 0.035));
-      });
-    }
     rail.value = String(t);
     rail.style.setProperty("--progress", (t / duration) * 100 + "%");
-    const stamp = "0:" + String(Math.floor(t)).padStart(2, "0");
-    if (clock.textContent !== stamp) clock.textContent = stamp;
-    const section = t < 6.5 ? 0 : t < 10 ? 1 : t < 14.6 ? 2 : 3;
-    if (active !== section) {
-      chapters[active]?.removeAttribute("aria-current");
-      chapters[section].setAttribute("aria-current", "step");
-      active = section;
-    }
   };
 }
 
-// The stage, mesh renderer and DOM share a single clock. No callbacks from a
-// previous shot, tween queues, frame decoding or React updates in the hot path.
 export function playStory(
   root: HTMLElement,
   images: HTMLImageElement[],
   renderer: Renderer,
   status: (mode: Playback) => void,
+  showDetails: (shown: boolean) => void,
 ) {
-  const [back, front] = root.querySelectorAll("canvas");
+  const [back, front, packaging] = root.querySelectorAll("canvas");
   const stage = back.getContext("2d", { alpha: false })!;
+  const cover = packaging.getContext("2d")!;
   const annotate = captions(root);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let playing = !reduced;
-  let current = reduced ? stops[1] : 0;
-  let target = current;
-  let raf = 0;
-  let previous = 0;
-  let w = 0,
+  let playing = !reduced,
+    details = false,
+    coverVisible = false;
+  let current = reduced ? revealTime : 0;
+  let target = current,
+    raf = 0,
+    previous = 0,
+    w = 0,
     h = 0;
 
   function request() {
@@ -90,25 +53,23 @@ export function playStory(
   function render(now: number) {
     raf = 0;
     if (!w || !h) return;
-    // Avoid jumping across a landing when the tab was hidden or resized.
     const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
     if (playing) {
       current = target = Math.min(current + dt, duration);
-      if (current === duration) {
-        playing = false;
-        status("finished");
-      }
     } else {
-      current += (target - current) * (1 - Math.exp(-dt * 21));
-      if (Math.abs(current - target) < 0.001) {
-        current = target;
-        if (current === duration) status("finished");
-      }
+      current += (target - current) * (1 - Math.exp(-dt * 19));
+      if (Math.abs(current - target) < 0.001) current = target;
+    }
+    if (current === duration && target === duration) {
+      playing = false;
+      status("finished");
     }
     const frame = frameAt(current, w, h);
     drawStage(stage, images, frame);
     renderer.draw(frame);
+    if (frame.slide || coverVisible) drawCover(cover, images, frame);
+    coverVisible = !!frame.slide;
     annotate(frame);
     if (playing || target !== current) request();
     else previous = 0;
@@ -117,8 +78,8 @@ export function playStory(
     w = root.clientWidth;
     h = root.clientHeight;
     if (!w || !h) return;
-    for (const canvas of [back, front]) {
-      const maxPixels = canvas === back ? 1800000 : 3300000;
+    for (const canvas of [back, front, packaging]) {
+      const maxPixels = canvas === front ? 3300000 : 1800000;
       const scale = Math.min(devicePixelRatio, 2, Math.sqrt(maxPixels / (w * h)));
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
@@ -133,36 +94,74 @@ export function playStory(
     request();
   }
   function toggle() {
-    if (!playing && target === duration) current = target = 0;
+    if (!playing && current === duration) current = target = 0;
     playing = !playing;
     target = current;
     status(playing ? "playing" : "paused");
     request();
   }
+  function setDetails(shown: boolean) {
+    if (details === shown) return;
+    details = shown;
+    if (shown) seek(current, true);
+    showDetails(shown);
+  }
+  // Packing is a deliberate resting point. A further movement opens the
+  // product sheet. Swiping down closes it before rewinding the animation.
   function scroll(event: WheelEvent) {
     if (event.ctrlKey || !event.deltaY) return;
+    if (details) {
+      const panel = root.querySelector(".burger-sheet")!;
+      if (event.deltaY < -5 && panel.scrollTop <= 0) setDetails(false);
+      return;
+    }
     event.preventDefault();
+    if (current === duration && event.deltaY > 0) {
+      setDetails(true);
+      return;
+    }
     const distance = event.deltaY * (event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? h : 1);
     seek(target + (distance * duration) / (h * 4));
   }
-  let start: { y: number; time: number } | undefined;
+  let start: { y: number; time: number; sheet: boolean } | undefined;
   function down(event: PointerEvent) {
-    if ((event.target as HTMLElement).closest("button,input") || !event.isPrimary) return;
+    if (!event.isPrimary || (event.target as HTMLElement).closest("button,input")) return;
+    if (details && root.querySelector(".burger-sheet")!.scrollTop > 0) return;
     root.setPointerCapture(event.pointerId);
-    start = { y: event.clientY, time: current };
+    start = { y: event.clientY, time: current, sheet: details };
   }
   function drag(event: PointerEvent) {
-    if (start && event.isPrimary && Math.abs(event.clientY - start.y) > 4)
-      seek(start.time + ((start.y - event.clientY) * duration) / (h * 1.4));
+    if (!start || !event.isPrimary) return;
+    const dy = start.y - event.clientY;
+    if (start.sheet) {
+      if (dy < -40) {
+        setDetails(false);
+        start = undefined;
+      }
+    } else if (dy > 28 && start.time === duration) {
+      setDetails(true);
+      start = undefined;
+    } else if (Math.abs(dy) > 4) seek(start.time + (dy * duration) / (h * 1.4));
   }
   function up() {
     start = undefined;
   }
   function keys(event: KeyboardEvent) {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (details) {
+      if (event.key === "PageUp" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setDetails(false);
+      }
+      return;
+    }
     switch (event.key) {
-      case "ArrowRight":
       case "ArrowDown":
+      case "PageDown":
+        if (current === duration) setDetails(true);
+        else seek(target + (event.key === "PageDown" ? 3 : 0.5));
+        break;
+      case "ArrowRight":
         seek(target + 0.5);
         break;
       case "ArrowLeft":
@@ -187,7 +186,6 @@ export function playStory(
     }
     event.preventDefault();
   }
-
   const observer = new ResizeObserver(resize);
   observer.observe(root);
   resize();
@@ -200,6 +198,7 @@ export function playStory(
   return {
     toggle,
     seek,
+    setDetails,
     pause() {
       seek(current, true);
     },

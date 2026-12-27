@@ -6,6 +6,7 @@ import HomeHero from "./HomeHero";
 import HomeSections, { HomeFooter, type MenuTab } from "./HomeSections";
 import { ItemDetailModal, OrderConciergeModal, SearchModal } from "./InteractiveModals";
 import { ArabicContext } from "./Language";
+import { useBurgerBasket } from "./burger/Basket";
 import type { BranchItem, HomeMenuItem, PriceTier } from "@/lib/types";
 
 interface HomeClientProps {
@@ -20,6 +21,7 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
   const [selectedItem, setSelectedItem] = useState<HomeMenuItem | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
+  const basket = useBurgerBasket(items);
 
   useEffect(() => {
     setArabic(localStorage.getItem("km-language") === "ar");
@@ -47,6 +49,7 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
   return (
     <ArabicContext.Provider value={ar}>
       <NavbarAndDrawer
+        basketCount={basket?.count ?? 0}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenOrderModal={startOrder}
         onExplore={explore}
@@ -74,10 +77,8 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
         priceTier={priceTier}
         onChangeTier={setPriceTier}
         onClose={() => setSelectedItem(null)}
-        onShowBurgers={() => {
-          setMenuTab("burgers");
-          document.getElementById("menu")?.scrollIntoView();
-        }}
+        basket={basket}
+        onViewBasket={startOrder}
         onJumpToBranches={() => document.getElementById("branches")?.scrollIntoView()}
       />
       <SearchModal
@@ -89,6 +90,7 @@ export default function HomeClient({ items, branches }: HomeClientProps) {
         onSelectItem={setSelectedItem}
       />
       <OrderConciergeModal
+        basket={basket}
         open={orderOpen}
         onClose={() => setOrderOpen(false)}
         signatureBranches={branches.filter((branch) => branch.isSignature)}

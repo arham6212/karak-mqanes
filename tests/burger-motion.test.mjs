@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { frameAt, duration, stops } from "../src/components/burger/motion.ts";
+import { frameAt, duration, revealTime } from "../src/components/burger/motion.ts";
 
 const screens = [
   [1440, 900],
@@ -14,31 +14,40 @@ const screens = [
 for (const [w, h] of screens) {
   test(`Continuous burger motion at ${w} × ${h}`, () => {
     let last = frameAt(0, w, h);
-    const reveal = frameAt(stops[1], w, h);
-    // Sample at 120Hz, including impacts and the camera move to the plinth.
+    const reveal = frameAt(revealTime, w, h);
+    const entrances = new Set();
+    const visible = (p) => p.w > 0 && p.y + p.h * 0.5 > 0;
+    assert.deepEqual(
+      last.pieces.filter(visible).map((p) => p.id),
+      ["base"],
+    );
+    // Sample at 120Hz through every impact and the handoff to the box.
     for (let sample = 1; sample <= duration * 120; sample++) {
       const frame = frameAt(sample / 120, w, h);
       for (const [index, piece] of frame.pieces.entries()) {
         const before = last.pieces[index];
+        if (visible(piece)) entrances.add(piece.id);
         const travel = Math.hypot(piece.x - before.x, piece.y - before.y);
         assert.equal(piece.id, before.id);
         assert.ok(travel < 0.02 * h, `${piece.id} jumped at ${frame.t}s`);
         assert.ok(Math.abs(piece.w - before.w) < 0.02 * w);
       }
-      // The bun leaves frame intentionally for the bottle, but never while
-      // the heading is in its way during either falling sequence.
-      if (frame.t < 3 || (frame.t >= 7.25 && frame.t < 11.15)) {
+      if (frame.t >= 6.74) {
         const bun = frame.pieces.at(-1);
-        assert.ok(bun.y - bun.h / 2 > (frame.phone ? 0.23 : 0.06) * h);
+        assert.ok(bun.y - bun.h / 2 > 0);
       }
+      if (frame.lid > 0) assert.equal(frame.settle, 1);
+      assert.ok(Math.abs(frame.lidY - last.lidY) < 0.02 * h);
       last = frame;
     }
-    assert.equal(last.land, 1);
-    assert.equal(last.x, (w - last.plateW) / 2 + 0.428 * last.plateW);
-    assert.equal(last.y, last.plateY + 0.838 * last.plateH);
+    assert.deepEqual([...entrances], ["base", "beef", "tomato", "lettuce", "sauce", "bun"]);
+    assert.equal(last.lid, 1);
+    assert.equal(last.x, last.boxX);
+    assert.ok(last.y > last.lidY && last.y < last.boxY);
+    assert.ok(last.lidY - 0.58 * last.boxW < last.pieces[5].y - last.pieces[5].h / 2);
 
     // Returning to the same time after the end must give the identical pose.
-    assert.deepEqual(frameAt(stops[1], w, h), reveal);
+    assert.deepEqual(frameAt(revealTime, w, h), reveal);
     assert.equal(reveal.labels, 1);
     for (let i = 1; i < reveal.pieces.length; i++) {
       const a = reveal.pieces[i - 1],

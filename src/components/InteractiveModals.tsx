@@ -9,6 +9,7 @@ import {
 import { Price, branchHours, branchName, useArabic } from "./Language";
 import { TierToggle } from "./HomeSections";
 import BurgerStory from "./burger/BurgerStory";
+import { BasketLine, type Basket } from "./burger/Basket";
 
 interface ModalProps {
   open: boolean;
@@ -52,24 +53,24 @@ function CloseButton({ label, onClose }: { label: string; onClose: () => void })
   );
 }
 
-export function ItemDetailModal({ item, priceTier, onChangeTier, onClose, onJumpToBranches, onShowBurgers }: {
+export function ItemDetailModal({ item, priceTier, onChangeTier, onClose, onJumpToBranches, basket, onViewBasket }: {
   item: HomeMenuItem | null;
   priceTier: PriceTier;
   onChangeTier: (tier: PriceTier) => void;
   onClose: () => void;
   onJumpToBranches: () => void;
-  onShowBurgers: () => void;
+  basket: Basket | null;
+  onViewBasket: () => void;
 }) {
   const ar = useArabic();
   const name = ar ? item?.nameAr : item?.name;
   const [failed, setFailed] = useState(false);
   const unavailable = useCallback(() => setFailed(true), []);
-  if (item?.id === "beef-burger" && !failed) {
+  if (basket && item?.id === basket.item.id && !failed) {
     return (
       <ModalShell open cinematic label={name!} onClose={onClose}>
-        <BurgerStory item={item} onClose={onClose} onUnavailable={unavailable}
-          onFindBranch={() => { onClose(); onJumpToBranches(); }}
-          onShowBurgers={() => { onClose(); onShowBurgers(); }} />
+        <BurgerStory basket={basket} onClose={onClose} onUnavailable={unavailable}
+          onViewBasket={() => { onClose(); onViewBasket(); }} />
       </ModalShell>
     );
   }
@@ -162,11 +163,12 @@ export function SearchModal({ open, onClose, items, branches, priceTier, onSelec
   );
 }
 
-export function OrderConciergeModal({ open, onClose, signatureBranches }: ModalProps & {
+export function OrderConciergeModal({ open, onClose, signatureBranches, basket }: ModalProps & {
   signatureBranches: BranchItem[];
+  basket: Basket | null;
 }) {
   const ar = useArabic();
-  const title = ar ? "اطلب من مقانيص" : "Order from Karak Mqanes";
+  const title = basket?.count ? (ar ? "سلتك" : "Your basket") : ar ? "اطلب من مقانيص" : "Order from Karak Mqanes";
   return (
     <ModalShell open={open} onClose={onClose} label={title}>
       <div className="modal-body">
@@ -174,7 +176,10 @@ export function OrderConciergeModal({ open, onClose, signatureBranches }: ModalP
           <h2>{title}</h2>
           <CloseButton label={ar ? "إغلاق خيارات الطلب" : "Close order options"} onClose={onClose} />
         </div>
-        <p>{ar ? "اطلب التوصيل عبر طلبات، أو اتصل بنا للاستلام وطلبات الجمعات." : "Choose delivery through Talabat or call us for pickup and gathering orders."}</p>
+        {basket?.count ? <>
+          <BasketLine basket={basket} />
+          <p>{ar ? "اتصل لتأكيد طلبك أو اختر الأصناف من جديد في تطبيق طلبات للتوصيل." : "Call to place your order, or select your items again on Talabat for delivery."}</p>
+        </> : <p>{ar ? "اطلب التوصيل عبر طلبات، أو اتصل بنا للاستلام وطلبات الجمعات." : "Choose delivery through Talabat or call us for pickup and gathering orders."}</p>}
         <div className="order-actions">
           <a href="https://www.talabat.com/qatar/karak-mqanes" target="_blank" rel="noreferrer" className="button button-primary">
             {ar ? "التوصيل عبر طلبات" : "Order on Talabat"} <ArrowUpRight size={17} />

@@ -1,40 +1,37 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Clock, MapPin, Pause, Play, RotateCcw, X } from "lucide-react";
+import { ArrowDown, Check, ChevronDown, Clock, Pause, Play, RotateCcw, ShoppingBag, X } from "lucide-react";
 import { Price, useArabic } from "../Language";
-import type { HomeMenuItem } from "@/lib/types";
-import { duration, stops } from "./motion";
+import { duration } from "./motion";
 import { playStory, type Playback } from "./player";
 import { prepareBurger } from "./stage";
+import { Quantity, total, type Basket } from "./Basket";
 import "./story.css";
 
 interface StoryProps {
-  item: HomeMenuItem;
+  basket: Basket;
   onClose: () => void;
-  onFindBranch: () => void;
-  onShowBurgers: () => void;
+  onViewBasket: () => void;
   onUnavailable: () => void;
 }
 
-export default function BurgerStory({
-  item,
-  onClose,
-  onFindBranch,
-  onShowBurgers,
-  onUnavailable,
-}: StoryProps) {
+export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailable }: StoryProps) {
   const ar = useArabic();
+  const { item, count, update } = basket;
   const root = useRef<HTMLDivElement>(null);
   const player = useRef<ReturnType<typeof playStory> | null>(null);
   const [state, setState] = useState<Playback>("loading");
+  const [details, showDetails] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const flight = useRef<HTMLSpanElement>(null);
+  const bag = useRef<HTMLButtonElement>(null);
   const ready = state !== "loading";
   const finished = state === "finished";
-  const playing = state === "playing";
   const actions = ar
     ? { playing: "إيقاف مؤقت", finished: "إعادة العرض", paused: "تشغيل", loading: "جارٍ التحميل…" }
     : { playing: "Pause", finished: "Replay", paused: "Play", loading: "Loading…" };
-  const action = actions[state];
 
   useEffect(() => {
     let disposed = false;
@@ -43,7 +40,7 @@ export default function BurgerStory({
         if (disposed) return;
         const scene = root.current!;
         const renderer = createRenderer(scene.querySelectorAll("canvas")[1], images[1]);
-        player.current = playStory(scene, images, renderer, setState);
+        player.current = playStory(scene, images, renderer, setState, showDetails);
       })
       .catch(() => {
         if (!disposed) onUnavailable();
@@ -55,78 +52,95 @@ export default function BurgerStory({
     };
   }, [onUnavailable]);
 
+  useEffect(() => {
+    if (!added) return;
+    const timer = window.setTimeout(() => setAdded(false), 1300);
+    return () => window.clearTimeout(timer);
+  }, [added]);
+
+  function addToBasket() {
+    update(count + quantity);
+    setAdded(true);
+    setQuantity(1);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const token = flight.current!,
+      destination = bag.current!.getBoundingClientRect();
+    const start = token.getBoundingClientRect();
+    const dx = destination.left + destination.width / 2 - start.left - start.width / 2;
+    const dy = destination.top + destination.height / 2 - start.top - start.height / 2;
+    token.animate(
+      [
+        { transform: "scale(.6)", opacity: 0 },
+        { transform: "translateY(-40px) scale(1.06)", opacity: 1, offset: 0.17 },
+        {
+          transform: "translate(" + dx * 0.32 + "px," + dy * 0.7 + "px) scale(.88)",
+          opacity: 1,
+          offset: 0.57,
+        },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(.38)", opacity: 0 },
+      ],
+      { duration: 660, easing: "cubic-bezier(.4,0,.25,1)" },
+    );
+  }
+
   const layers = ar
     ? ["خبز بالسمسم", "صلصة مقانيص", "خس طازج", "لحم وشيدر"]
     : ["Sesame bun", "House sauce", "Crisp lettuce", "Beef & cheddar"];
-  const range = ar
-    ? ["بيري", "ماغنوم", "لحم", "جنغل", "تشيبوتل", "الكمأة"]
-    : ["Beri Beef", "Magnum", "Beef", "Jungle Crispy", "Chipotle", "Truffle"];
-  const chapters = ar ? ["التحضير", "الطبقات", "الجبن", "البرجر"] : ["Build", "Layers", "Pour", "Line-up"];
-
+  const name = ar ? item.nameAr : item.name;
+  const viewLabel = ar ? "عرض السلة" : "View basket";
   return (
-    <div ref={root} className="burger-story">
-      <canvas aria-hidden="true" />
-      <canvas aria-hidden="true" />
+    <div ref={root} className="burger-story" data-details={details} data-finished={finished}>
+      <div className="burger-scene" aria-hidden="true">
+        <canvas />
+        <canvas />
+        <canvas />
+        {layers.map((label) => (
+          <div className="burger-note" key={label}>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
       <div className="burger-nav">
         <span className="wordmark">
           <img src="/brand/logos/logo-new-white.png" alt="Karak Mqanes كرك مقانيص" />
         </span>
+        <button
+          ref={bag}
+          type="button"
+          className="burger-bag"
+          disabled={!count}
+          aria-label={viewLabel + " (" + count + ")"}
+          onClick={onViewBasket}
+        >
+          <ShoppingBag size={21} />
+          <strong key={count}>{count}</strong>
+        </button>
         <button
           type="button"
           className="burger-circle"
           onClick={onClose}
           aria-label={ar ? "إغلاق" : "Close item details"}
         >
-          <X size={22} />
+          <X size={21} />
         </button>
       </div>
-      <div className="burger-title">
-        <h2>
-          {ar ? "برجر" : "Beef"} <em>{ar ? "لحم" : "Burger"}</em>
-        </h2>
-        <p>{ar ? item.descriptionAr : item.description}</p>
-        <div className="burger-info">
-          <strong>
-            <Price value={item.price} />
-          </strong>
-          <span>
-            <Clock size={15} /> {ar ? item.time.replace(/mins?/, "دقائق") : item.time}
-          </span>
-        </div>
-      </div>
-      <div aria-hidden="true">
-        {layers.map((label) => (
-          <div className="burger-note" key={label}>
-            <span>{label}</span>
-          </div>
-        ))}
-        {range.map((name) => (
-          <span className="burger-tag" key={name}>
-            {name}
-          </span>
-        ))}
-      </div>
-      <div className="burger-outro" aria-hidden={!finished}>
-        <h2>
-          {ar ? "تشكيلة" : "Our"} <em>{ar ? "البرجر" : "burgers"}</em>
-        </h2>
-      </div>
-      <div className="burger-controls">
+      <div className="burger-controls" inert={details}>
+        <h2>{name}</h2>
         <div className="burger-transport" dir="ltr">
           <button
             type="button"
             className="burger-circle"
-            aria-label={action}
-            title={action}
+            aria-label={actions[state]}
+            title={actions[state]}
             disabled={!ready}
             onClick={() => player.current?.toggle()}
           >
-            {playing ? (
-              <Pause size={17} fill="currentColor" />
+            {state === "playing" ? (
+              <Pause size={15} fill="currentColor" />
             ) : finished ? (
-              <RotateCcw size={19} />
+              <RotateCcw size={18} />
             ) : (
-              <Play size={17} fill="currentColor" />
+              <Play size={15} fill="currentColor" />
             )}
           </button>
           <input
@@ -140,37 +154,78 @@ export default function BurgerStory({
             onPointerDown={() => player.current?.pause()}
             onInput={(event) => player.current?.seek(event.currentTarget.valueAsNumber, true)}
           />
-          <span>
-            <time>0:00</time> / 0:{duration}
-          </span>
         </div>
-        <div className="burger-chapters" dir="ltr">
-          {chapters.map((text, i) => (
-            <button
-              type="button"
-              key={text}
-              disabled={!ready}
-              onClick={() => player.current?.seek(stops[i], true)}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-        {finished ? (
-          <button className="button button-primary" type="button" onClick={onShowBurgers}>
-            {ar ? "تصفح البرجر" : "View burgers"} <ArrowRight size={18} />
-          </button>
-        ) : (
-          <button type="button" className="button button-primary" onClick={onFindBranch}>
-            <MapPin size={17} /> {ar ? "ابحث عن فرع" : "Find a branch"}
-          </button>
-        )}
+        <button
+          type="button"
+          className="burger-more"
+          disabled={!ready}
+          aria-expanded={details}
+          aria-controls="beef-details"
+          onClick={() => player.current?.setDetails(true)}
+        >
+          {finished ? (ar ? "مرّر للتفاصيل" : "Scroll for details") : ar ? "التفاصيل" : "Details"}
+          <ArrowDown size={17} />
+        </button>
       </div>
       {!ready && (
         <div className="burger-loading" role="status">
           {actions.loading}
         </div>
       )}
+      <section
+        className="burger-sheet"
+        id="beef-details"
+        inert={!details}
+        aria-label={ar ? "تفاصيل المنتج" : "Product details"}
+      >
+        <div className="burger-sheet-inner">
+          <button
+            className="sheet-collapse"
+            type="button"
+            aria-label={ar ? "العودة للعرض" : "Back to animation"}
+            onClick={() => player.current?.setDetails(false)}
+          >
+            <ChevronDown size={22} />
+          </button>
+          <div className="burger-summary">
+            <h2>{name}</h2>
+            <span>
+              <Clock size={15} /> {ar ? item.time.replace(/mins?/, "دقائق") : item.time}
+            </span>
+          </div>
+          <p>{ar ? item.descriptionAr : item.description}</p>
+          <div className="burger-purchase">
+            <Quantity value={quantity} change={setQuantity} />
+            <button
+              type="button"
+              className="burger-add"
+              data-added={added}
+              disabled={added}
+              onClick={addToBasket}
+            >
+              <span aria-live="polite">
+                {added ? (
+                  <>
+                    <Check size={20} />
+                    {ar ? "تمت الإضافة" : "Added to basket"}
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={19} />
+                    {ar ? "أضف إلى السلة" : "Add to basket"}
+                    <span className="basket-price">
+                      <Price value={total(item, quantity)} />
+                    </span>
+                  </>
+                )}
+              </span>
+            </button>
+            <span ref={flight} aria-hidden="true" className="bag-flight">
+              <ShoppingBag size={17} />
+            </span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
