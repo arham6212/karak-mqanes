@@ -9,6 +9,7 @@ const sources = [
   "box",
   "/brand/logos/logo-new-black.png",
   "/brand/logos/logo-new-white.png",
+  "/brand/motifs/hubara-bird-motif.png",
 ];
 let loading: Promise<HTMLImageElement[]> | undefined;
 export function prepareBurger() {
@@ -30,7 +31,7 @@ export function prepareBurger() {
 const random = (n: number) => Math.abs(Math.sin(n * 535.33 + 23.412) * 415.753) % 1;
 
 function spout(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: Frame) {
-  const { t, d, x, y, h } = f;
+  const { t, d, x, y, stageH: h } = f;
   const bottle = images[2];
   if (t < 3.17 || t > 6.13) return;
   const enter = ease(t, 3.17, 4.25) * (1 - ease(t, 5.52, 6.13));
@@ -91,7 +92,8 @@ function scatter(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], f: F
     ctx.save();
     ctx.translate(x + dx * d, y + dy * d);
     ctx.rotate(side * (age * 3.2 + i));
-    ctx.globalAlpha = 1 - ease(age, 0.77, 0.95);
+    const clearTitle = f.phone ? 1 : ease((x + dx * d) / f.w, 0.275, 0.396);
+    ctx.globalAlpha = (1 - ease(age, 0.77, 0.95)) * clearTitle;
     ctx.drawImage(img, -w / 2, -w * projected * 0.38, w, w * projected * 0.76);
     ctx.restore();
   }
@@ -159,19 +161,27 @@ function shadow(
 }
 
 export function drawStage(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], frame: Frame) {
-  const { w, h, t, x, y, d, floor, lift, settle, slide, boxX, boxY, boxW } = frame;
+  const { w, h, t, x, y, d, floor, lift, settle, slide, boxX, boxY, boxW, focalX } = frame;
   ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0);
   ctx.fillStyle = "#0d0906";
   ctx.fillRect(0, 0, w, h);
-  const stageWidth = Math.max(w, h * 1.777) * (1 + 0.051 * ease(t, 0, 5) - 0.045 * ease(t, 5, 8));
+  const stageWidth = Math.max(focalX * 2, h * 1.777) * (1 + 0.051 * ease(t, 0, 5) - 0.045 * ease(t, 5, 8));
   const stageHeight = stageWidth / 1.777;
-  ctx.drawImage(images[0], (w - stageWidth) / 2, floor - stageHeight * 0.846, stageWidth, stageHeight);
+  ctx.drawImage(images[0], focalX - stageWidth / 2, floor - stageHeight * 0.846, stageWidth, stageHeight);
+  const shade = ctx.createLinearGradient(0, 0, w, 0);
+  shade.addColorStop(0, "#0d0906");
+  shade.addColorStop(0.14, "#0d0906");
+  shade.addColorStop(0.5, "rgba(13,9,6,0)");
+  ctx.globalAlpha = clamp((focalX / w - 0.5) / 0.12);
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
   const horizon = ctx.createLinearGradient(0, floor + 0.035 * h, 0, floor + 0.147 * h);
   horizon.addColorStop(0, "rgba(13,9,6,0)");
   horizon.addColorStop(1, "#0d0906");
   ctx.fillStyle = horizon;
   ctx.fillRect(0, floor + 0.035 * h, w, h);
-  const light = (1 - lift) * (1 - 0.72 * clamp((floor - y) / (0.25 * h)));
+  const light = (1 - lift) * (1 - 0.72 * clamp((floor - frame.pieces[0].y - 0.105 * d) / (0.25 * h)));
   shadow(ctx, x - 0.14 * d, floor, 0.91 * d, 0.107 * d, light * 0.66);
   shadow(ctx, x, floor - 0.01 * d, 0.576 * d, 0.065 * d, light);
   flecks(ctx, frame);
@@ -179,6 +189,7 @@ export function drawStage(ctx: CanvasRenderingContext2D, images: HTMLImageElemen
   scatter(ctx, images, frame);
   if (slide > 0) {
     shadow(ctx, boxX, boxY, boxW * 0.82, boxW * 0.082, 0.93);
+    shadow(ctx, boxX, boxY - 0.004 * boxW, boxW * 0.68, boxW * 0.025, 0.86);
     // Rear wall and inside of the tray, behind the burger.
     ctx.drawImage(
       images[5],
@@ -219,6 +230,19 @@ export function drawCover(ctx: CanvasRenderingContext2D, images: HTMLImageElemen
     ctx.rotate(-0.06 * (1 - lid));
     ctx.drawImage(images[5], 23, 80, 974, 520, -0.514, -0.58, 1.028, 0.58);
     ctx.globalCompositeOperation = "multiply";
+    // Mirror the brand's houbara at the two folds. The print moves with the lid.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-0.497, -0.271, 0.994, 0.258);
+    ctx.clip();
+    ctx.globalAlpha = 0.43;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.drawImage(images[8], 0.294, -0.255, 0.291, 0.348);
+      ctx.restore();
+    }
+    ctx.restore();
     ctx.globalAlpha = 0.91;
     ctx.drawImage(images[6], 108, 96, 488, 214, -0.222, -0.259, 0.444, 0.195);
     // The falcon emblem printed in perspective on the top panel.

@@ -5,7 +5,9 @@ Run `npm run dev`, open `/#burgers` and click **Beef Burger**. The same card app
 ## Demo
 
 - Play, pause, replay or drag the timeline. Scrolling and vertical drags move in either direction. Arrow keys step half a second. **Home** and **End** jump to the beginning and end. **Escape** closes the viewer.
+- Choose **Layers** to pause at the six labelled ingredients. **Resume** continues from that point.
 - Once the box has closed, scroll down, swipe up, press **Page Down** or select **Scroll for details**. The **Details** shortcut also opens the product sheet during playback.
+- The scene reframes above the product sheet. Its ingredient photos use the same texture as the animation. On short screens the sheet prioritizes the product description and purchase controls. **Back to animation** or **Page Up** restores the full scene.
 - Pick a quantity and choose **Add to basket**. The bag icon opens the basket. Changes persist on this browser when local storage is available. Only the Beef Burger is enabled for this prototype. The existing telephone and Talabat links remain separate ordering channels. Neither receives the basket automatically.
 - With reduced motion enabled, the showcase opens paused on the labelled layers. The product sheet and quantity controls remain available.
 
@@ -24,7 +26,7 @@ The price, preparation time, description, menu thumbnail and logos come from the
 
 ## Verification
 
-Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample the motion at 120 Hz across six desktop, tablet and phone layouts. Run `npm run build` for the production bundle.
+Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample the motion at 120 Hz and check the product sheet framing across eight desktop, tablet and phone layouts. Run `npm run build` for the production bundle.
 
 ## Artwork and generation prompts
 
@@ -53,6 +55,8 @@ Row 6: bottom half of the same low round soft light golden bun, toasted cut face
 All six food pieces are isolated with transparent air in between, precisely aligned in a straight column, no background, no shadows, no plates, no scattered crumbs, no text anywhere. No duplicate pieces.
 
 ### [Two-piece box](../public/burger-story/box.webp)
+
+The renderer adds the [houbara motif](../public/brand/motifs/hubara-bird-motif.png) and logo to the moving lid.
 
 Create a photorealistic studio product photograph, portrait 2:3 transparent PNG, for a VFX compositing plate. Exactly two separate parts of a single square premium takeaway burger packaging box, the TOP LID floating a long way directly above the empty lower tray. TWO horizontal rows, same width, matching sizes, huge totally transparent gap in the middle. Box designed to hold a gourmet burger. Matte, warm, rich sunflower yellow printed offset on heavyweight fine textured paperboard with subtle realistic paper fibres, precision folded diagonal corner seams, tiny thumb cutout at front bottom center of lid. Unadorned brand-new packaging. Very clean solid YELLOW surfaces, NO printing, no design or patterns, NO WORDS OR LOGOS (applied later), no food. Soft, diffuse window light from upper left, slightly darker kraft paper edges, understated natural shadows only within the box. Looks like an expensive real life packaging design photograph. No external shadows, no table, no background.
 FRONT ELEVATION, straight towards the front wall flush, no visible side walls, long telephoto lens from about 12 degrees ABOVE, front face is a straight rectangle parallel with bottom edge of photograph. Both box halves must be completely visible with clear margin, each at 89% image width. Both in the same orientation, positioned exactly one above the other, aligned vertically, and realistic identical perspective. No tilt.

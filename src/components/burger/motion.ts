@@ -29,16 +29,18 @@ function fall(t: number, from: number, hit: number) {
   return 0.042 * Math.abs(Math.sin(dt * 16)) * Math.exp(-10 * dt);
 }
 
-export function frameAt(t: number, w: number, h: number) {
-  const phone = w / h < 1.08;
+export function frameAt(t: number, w: number, h: number, sheetHeight = 0, sheetProgress = 0) {
+  const phone = w / h <= 1.08 || w <= 555;
+  // Reframe the same scene in the space above the opening order panel.
+  const stageH = Math.max(1, h - sheetHeight * sheetProgress);
   const open = ease(t, 6.91, 8.46);
   const close = ease(t, 10.72, 11.94);
   const labels = ease(t, 8.04, 8.81) * (1 - ease(t, 9.95, 10.36));
   const reveal = open * (1 - ease(t, 10.24, 11.6));
   const pour = ease(t, 4.25, 5.47);
-  const floor = h * (phone ? 0.728 : 0.782);
-  const wide = phone ? Math.min(w * 0.81, h * 0.535) : Math.min(w * 0.52, h * 0.618);
-  const exploded = phone ? Math.min(w * 0.497, h * 0.273) : Math.min(w * 0.305, h * 0.336);
+  const floor = stageH * mix(phone ? 0.715 : 0.782, 0.835, sheetProgress);
+  const wide = phone ? Math.min(w * 0.81, stageH * 0.535) : Math.min(w * 0.49, stageH * 0.618);
+  const exploded = phone ? Math.min(w * 0.497, stageH * 0.273) : Math.min(w * 0.305, stageH * 0.33);
   const scale = 0.936 + 0.064 * ease(t, 0.5, 4.8) + 0.035 * ease(t, 10, 12);
   const stack = mix(wide * scale, exploded, open - close);
 
@@ -48,14 +50,16 @@ export function frameAt(t: number, w: number, h: number) {
   const settle = ease(t, 13.22, 14.28);
   const slide = ease(t, 12.43, 13.56);
   const lid = ease(t, 14.29, 15.55);
-  const boxW = Math.min(w * 0.814, h * 0.73) * (1 + 0.028 * ease(t, 14, 16));
-  const boxX = mix(w + 0.53 * boxW, 0.5 * w, slide);
+  const focalX = w * (phone ? 0.5 : mix(0.627, 0.5, sheetProgress));
+  const boxW = Math.min(w * (phone ? 0.814 : 0.555), stageH * 0.73) * (1 + 0.028 * ease(t, 14, 16));
+  const boxX = mix(w + 0.53 * boxW, focalX, slide);
   const boxY = floor + 0.006 * boxW * ease(t, 15.46, 15.55) * (1 - ease(t, 15.55, 15.74));
   const lidY =
     mix(-0.12 * boxW, boxY - 0.165 * boxW, lid) -
     0.008 * boxW * ease(t, 15.55, 15.63) * (1 - ease(t, 15.63, 15.78));
   const d = mix(stack, boxW * 0.61, lift);
-  const x = w * (0.5 - (phone ? 0.138 : 0) * reveal) - d * 0.105 * Math.sin(Math.PI * ease(t, 12, 14.28));
+  const x =
+    mix(focalX, w * (phone ? 0.362 : 0.537), reveal) - d * 0.105 * Math.sin(Math.PI * ease(t, 12, 14.28));
   const y = floor - boxW * (0.38 * lift - 0.238 * settle);
   const layer = (id: Piece, i: number) => {
     const [, , , , resting, high, width, height, from, hit] = parts[id];
@@ -67,7 +71,7 @@ export function frameAt(t: number, w: number, h: number) {
     const air = floating * (high - resting + 0.018 * pulse);
     // Each piece starts entirely above the crop. Only the roll base is in
     // view on the first beat, with the sauce growing from the first drop.
-    const distance = i ? y + d * (height * 0.84 - 0.94 * resting) : Math.min(h * 0.27, d * 0.64);
+    const distance = i ? y + d * (height * 0.84 - 0.94 * resting) : Math.min(stageH * 0.27, d * 0.64);
     const travel = drop * distance;
     const compression = (at: number) =>
       ease(t, at - 0.02, at + 0.02) * Math.exp(-Math.max(0, t - at - 0.02) * 19);
@@ -108,6 +112,8 @@ export function frameAt(t: number, w: number, h: number) {
     pieces,
     phone,
     labels,
+    stageH,
+    focalX,
     floor,
     lift,
     settle,

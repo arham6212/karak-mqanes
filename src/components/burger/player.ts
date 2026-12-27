@@ -1,20 +1,20 @@
-import { clamp, duration, ease, frameAt, revealTime, type Frame } from "./motion";
+import { clamp, duration, ease, frameAt, mix, revealTime, type Frame } from "./motion";
 import { drawStage, drawCover } from "./stage";
 import type { Renderer } from "./surfaces";
 
-export type Playback = "loading" | "playing" | "paused" | "finished";
-const labelLayers = [6, 5, 4, 2, 1];
+export type Playback = "loading" | "playing" | "paused" | "layers" | "finished";
 
 function captions(root: HTMLElement) {
   const notes = Array.from(root.querySelectorAll<HTMLElement>(".burger-note"));
+  const clock = root.querySelector("time")!;
   const rail = root.querySelector<HTMLInputElement>("input")!;
   return ({ t, w, phone, pieces, labels }: Frame) => {
     if (labels || notes[0].style.opacity !== "0") {
       notes.forEach((note, i) => {
-        const piece = pieces[labelLayers[i]];
+        const piece = pieces[pieces.length - 1 - i];
         const start = piece.x + piece.w * 0.5 + w * 0.014;
-        const span = w * (phone ? 0.705 : 0.728) - start;
-        const progress = ease(labels, 0.084 * i, 0.64 + 0.084 * i);
+        const span = w * (phone ? 0.705 : 0.757) - start;
+        const progress = ease(labels, 0.07 * i, 0.62 + 0.07 * i);
         note.style.transform = "translate3d(" + start + "px," + piece.y + "px,0)";
         note.style.setProperty("--stem", Math.max(0, span) * progress + "px");
         note.style.opacity = String(progress);
@@ -22,6 +22,8 @@ function captions(root: HTMLElement) {
     }
     rail.value = String(t);
     rail.style.setProperty("--progress", (t / duration) * 100 + "%");
+    const elapsed = "0:" + String(Math.floor(t)).padStart(2, "0");
+    if (clock.textContent !== elapsed) clock.textContent = elapsed;
   };
 }
 
@@ -37,10 +39,14 @@ export function playStory(
   const cover = packaging.getContext("2d")!;
   const annotate = captions(root);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sheet = root.querySelector<HTMLElement>(".burger-sheet")!;
   let playing = !reduced,
     details = false,
     coverVisible = false;
   let current = reduced ? revealTime : 0;
+  let sheetHeight = 0,
+    sheetProgress = 0;
+  let transition: { from: number; length: number; age: number } | undefined;
   let target = current,
     raf = 0,
     previous = 0,
@@ -55,26 +61,42 @@ export function playStory(
     if (!w || !h) return;
     const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
-    if (playing) {
+    const wasFinished = current === duration;
+    if (transition) {
+      transition.age += dt;
+      current = mix(transition.from, target, ease(transition.age, 0, transition.length));
+      if (transition.age >= transition.length) {
+        transition = undefined;
+        current = target;
+      }
+    } else if (playing) {
       current = target = Math.min(current + dt, duration);
     } else {
       current += (target - current) * (1 - Math.exp(-dt * 19));
       if (Math.abs(current - target) < 0.001) current = target;
     }
-    if (current === duration && target === duration) {
+    if (!wasFinished && current === duration && target === duration) {
       playing = false;
       status("finished");
     }
-    const frame = frameAt(current, w, h);
+    const destination = details ? 1 : 0;
+    sheetProgress = reduced ? destination : mix(sheetProgress, destination, 1 - Math.exp(-dt * 9));
+    if (Math.abs(sheetProgress - destination) < 0.001) sheetProgress = destination;
+    const frame = frameAt(current, w, h, sheetHeight, sheetProgress);
     drawStage(stage, images, frame);
     renderer.draw(frame);
     if (frame.slide || coverVisible) drawCover(cover, images, frame);
     coverVisible = !!frame.slide;
     annotate(frame);
-    if (playing || target !== current) request();
+    if (playing || target !== current || sheetProgress !== destination) request();
     else previous = 0;
   }
   function resize() {
+    sheetHeight = sheet.offsetHeight;
+    if (w === root.clientWidth && h === root.clientHeight) {
+      request();
+      return;
+    }
     w = root.clientWidth;
     h = root.clientHeight;
     if (!w || !h) return;
@@ -87,23 +109,42 @@ export function playStory(
     request();
   }
   function seek(time: number, direct = false) {
+    transition = undefined;
     target = clamp(time / duration) * duration;
     if (direct || reduced) current = target;
     playing = false;
-    status(current === duration && target === duration ? "finished" : "paused");
+    status(
+      current === duration && target === duration
+        ? "finished"
+        : target === revealTime
+          ? "layers"
+          : "paused",
+    );
     request();
   }
   function toggle() {
+    transition = undefined;
     if (!playing && current === duration) current = target = 0;
     playing = !playing;
     target = current;
     status(playing ? "playing" : "paused");
     request();
   }
+  function inspectLayers() {
+    if (!playing && target === revealTime) {
+      toggle();
+      return;
+    }
+    const from = current;
+    seek(revealTime);
+    if (!reduced)
+      transition = { from, age: 0, length: Math.min(1.45, 0.32 + Math.abs(from - revealTime) * 0.14) };
+  }
   function setDetails(shown: boolean) {
     if (details === shown) return;
     details = shown;
     if (shown) seek(current, true);
+    else request();
     showDetails(shown);
   }
   // Packing is a deliberate resting point. A further movement opens the
@@ -111,8 +152,7 @@ export function playStory(
   function scroll(event: WheelEvent) {
     if (event.ctrlKey || !event.deltaY) return;
     if (details) {
-      const panel = root.querySelector(".burger-sheet")!;
-      if (event.deltaY < -5 && panel.scrollTop <= 0) setDetails(false);
+      if (event.deltaY < -5 && sheet.scrollTop <= 0) setDetails(false);
       return;
     }
     event.preventDefault();
@@ -126,7 +166,7 @@ export function playStory(
   let start: { y: number; time: number; sheet: boolean } | undefined;
   function down(event: PointerEvent) {
     if (!event.isPrimary || (event.target as HTMLElement).closest("button,input")) return;
-    if (details && root.querySelector(".burger-sheet")!.scrollTop > 0) return;
+    if (details && sheet.scrollTop > 0) return;
     root.setPointerCapture(event.pointerId);
     start = { y: event.clientY, time: current, sheet: details };
   }
@@ -188,8 +228,9 @@ export function playStory(
   }
   const observer = new ResizeObserver(resize);
   observer.observe(root);
+  observer.observe(sheet);
   resize();
-  status(playing ? "playing" : "paused");
+  status(playing ? "playing" : "layers");
   root.addEventListener("wheel", scroll, { passive: false });
   root.addEventListener("pointerdown", down);
   root.addEventListener("pointermove", drag);
@@ -197,6 +238,7 @@ export function playStory(
   root.addEventListener("keydown", keys);
   return {
     toggle,
+    inspectLayers,
     seek,
     setDetails,
     pause() {

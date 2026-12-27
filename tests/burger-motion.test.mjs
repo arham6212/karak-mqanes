@@ -8,6 +8,8 @@ const screens = [
   [768, 1024],
   [390, 844],
   [375, 667],
+  [320, 600],
+  [568, 320],
   [844, 390],
 ];
 
@@ -66,6 +68,27 @@ for (const [w, h] of screens) {
       const a = reveal.pieces[i - 1],
         b = reveal.pieces[i];
       assert.ok(a.y - b.y > (a.h + b.h) / 2, `${a.id} touches ${b.id} in the reveal`);
+    }
+  });
+
+  test(`Product panel keeps the burger and box in view at ${w} × ${h}`, () => {
+    const sheetHeight = h < 590 ? 120 : 300;
+    for (const t of [revealTime, 11.95, duration]) {
+      const full = frameAt(t, w, h);
+      assert.deepEqual(frameAt(t, w, h, sheetHeight, 0), full);
+      const panel = frameAt(t, w, h, sheetHeight, 1);
+      assert.equal(panel.focalX, w / 2);
+      assert.ok(panel.floor < h - sheetHeight);
+      if (t === duration) {
+        assert.equal(panel.boxX, w / 2);
+        assert.equal(panel.boxY, panel.floor);
+        assert.ok(panel.lidY - 0.58 * panel.boxW > 0);
+      } else {
+        for (const piece of panel.pieces) {
+          assert.ok(piece.y - piece.h / 2 > 0);
+          assert.ok(piece.y + piece.h / 2 < h - sheetHeight);
+        }
+      }
     }
   });
 }
