@@ -6,7 +6,7 @@ const vertex = `
 attribute vec2 grid;
 uniform vec2 screen, center, size;
 uniform vec3 turn;
-uniform float relief;
+uniform float relief, drape;
 varying vec2 uv;
 varying float shine;
 mat2 rot(float a) {
@@ -18,6 +18,8 @@ void main() {
   float arc = sqrt(max(0.0, 1.0 - p.x*p.x));
   float z = relief * (arc * (.87 - .22*p.y*p.y) - .59);
   vec3 v = vec3(.5 * size * p, size.x*z);
+  // A softened slice catches on the patty first, then relaxes at its edges.
+  v.y += size.x * drape * (.028 * pow(abs(p.x),4.) + .014 * smoothstep(.25,1.,p.y));
   v.yz = rot(turn.x) * v.yz;
   v.xz = rot(turn.y) * v.xz;
   v.xy = rot(turn.z) * v.xy;
@@ -34,9 +36,11 @@ uniform float contact;
 varying vec2 uv;
 varying float shine;
 void main() {
-  vec4 color = texture2D(atlas, (crop.xy + uv*crop.zw)*vec2(1.,.75), -.28);
+  vec4 color = texture2D(atlas, crop.xy + uv*crop.zw, -.28);
   float shade = 1.0 - contact * .56 * (1.0 - smoothstep(.065,.67,uv.y));
-  color.rgb *= vec3(1.035,.983,.925) * (shade + .14*shine);
+  // Restrict the brightest reflections to a soft satin finish.
+  color.rgb -= .32 * max(color.rgb - .77 * color.a, vec3(0.));
+  color.rgb *= vec3(1.025,.992,.96) * (shade + .12*shine);
   gl_FragColor = color;
 }`;
 
@@ -77,6 +81,7 @@ export function createRenderer(canvas: HTMLCanvasElement, atlas: HTMLImageElemen
       size: loc("size"),
       turn: loc("turn"),
       relief: loc("relief"),
+      drape: loc("drape"),
       contact: loc("contact"),
       crop: loc("crop"),
     };
@@ -105,10 +110,8 @@ export function createRenderer(canvas: HTMLCanvasElement, atlas: HTMLImageElemen
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  // WebGL 1 needs power-of-two dimensions for mipmaps. Pad the bottom 512
-  // pixels so the sesame seeds and fine lettuce edges don't shimmer in motion.
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 2048, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+  // The 1024 × 2048 texture supports mipmaps to keep fine edges steady in motion.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -123,11 +126,18 @@ export function createRenderer(canvas: HTMLCanvasElement, atlas: HTMLImageElemen
     for (const part of pieces) {
       if (part.w < 0.1 || part.y < -part.h) continue;
       const [left, top, width, height] = textureRect(part.id);
-      gl.uniform4f(material.crop, left / 1024, top / 1536, width / 1024, height / 1536);
+      gl.uniform4f(
+        material.crop,
+        left / atlas.width,
+        top / atlas.height,
+        width / atlas.width,
+        height / atlas.height,
+      );
       gl.uniform2f(material.center, part.x, part.y);
       gl.uniform2f(material.size, part.w, part.h);
       gl.uniform3f(material.turn, part.pitch, part.yaw, part.roll);
       gl.uniform1f(material.relief, part.id === "bun" ? 0.36 : 0.21);
+      gl.uniform1f(material.drape, part.drape);
       gl.uniform1f(material.contact, part.contact);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     }

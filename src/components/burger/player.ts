@@ -3,7 +3,7 @@ import { drawStage, drawCover } from "./stage";
 import type { Renderer } from "./surfaces";
 
 export type Playback = "loading" | "playing" | "paused" | "finished";
-const labelLayers = [5, 4, 3, 1];
+const labelLayers = [6, 5, 4, 2, 1];
 
 function captions(root: HTMLElement) {
   const notes = Array.from(root.querySelectorAll<HTMLElement>(".burger-note"));
@@ -14,7 +14,7 @@ function captions(root: HTMLElement) {
         const piece = pieces[labelLayers[i]];
         const start = piece.x + piece.w * 0.5 + w * 0.014;
         const span = w * (phone ? 0.705 : 0.728) - start;
-        const progress = ease(labels, 0.1 * i, 0.66 + 0.1 * i);
+        const progress = ease(labels, 0.084 * i, 0.64 + 0.084 * i);
         note.style.transform = "translate3d(" + start + "px," + piece.y + "px,0)";
         note.style.setProperty("--stem", Math.max(0, span) * progress + "px");
         note.style.opacity = String(progress);

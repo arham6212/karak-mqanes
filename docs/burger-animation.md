@@ -15,7 +15,7 @@ The 16-second scene uses a reversible clock. Curved WebGL meshes carry the food 
 
 | Time | Action |
 | --- | --- |
-| 0–3 s | The bottom bun, beef with cheddar, tomatoes and lettuce land in sequence. |
+| 0–3.5 s | The bottom bun, seared patty, cheddar, tomatoes and lettuce land in sequence. The cheese bends at the edges after contact. |
 | 3–7 s | A branded squeeze bottle dispenses house sauce. The top bun follows. |
 | 7–12 s | The burger separates into labelled layers and closes. |
 | 12–16 s | The tray slides under the burger. It settles inside, then the branded lid closes. |
@@ -28,9 +28,20 @@ Run `node --test tests/burger-motion.test.mjs` with Node 24. The tests sample th
 
 ## Artwork and generation prompts
 
-The built-in image generation tool produced the following three WebP assets. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts. The [black](../public/brand/logos/logo-new-black.png) and [white](../public/brand/logos/logo-new-white.png) marks are applied in the renderer.
+Four outputs from the built-in image generation tool are packed into three WebP assets. The [bottle](../public/burger-story/squeeze-bottle.webp), [onion](../public/burger-story/onion-ring.webp) and [pickle](../public/burger-story/pickle.webp) reuse supplied cutouts. The [black](../public/brand/logos/logo-new-black.png) and [white](../public/brand/logos/logo-new-white.png) marks are applied in the renderer.
 
 ### [Ingredient texture](../public/burger-story/ingredients.webp)
+
+The texture combines two shoots in a 1024 × 2048 atlas. Both bun halves, beef and cheddar use the [menu photograph](../public/menu/beef-burger.webp) as a reference. Each has an independent crop, mesh and motion track.
+
+Make a 2:3 portrait transparent PNG food ingredient sheet for a photoreal restaurant commercial. Use the restaurant reference for warm, properly BAKED golden-brown sesame bread and a rich charred beef patty with a very delicate appetizing sheen. Deconstruct it. EXACTLY FOUR INDIVIDUAL OBJECTS, one per horizontal row. Generous clean transparent vertical separation between each piece. The meat and cheese must be completely separate single isolated pieces. Top to bottom:
+1) One single upper half of a fresh warm sesame burger bun, rich medium caramel brown on top, honey-golden sides, golden buttery edge and fine bread pores. A subtle satin baked finish with soft broad highlights from the window, a few tiny wrinkles. No wet glare or plastic coating. Attractive scatter of ivory sesame seeds. Low gently rounded dome with a straight cut bottom edge.
+2) JUST ONE separate thin orange-gold square cheddar cheese slice, mouthwatering and smooth with soft satin reflections, lying horizontally like a thin softened napkin in midair. Thin layer with one gently sagging pointed front corner like the cheese in the reference. Full slice in ONE piece, oriented flat and wide as when seen on a burger. No meat or bread under the cheese. No drips.
+3) One completely naked dark brown flame-grilled beef patty. Well cooked through, deep chestnut crispy seared craggy charred edges and juicy texture with small glistening spots of rendered fat catching the light. Deep warm brown crust, distinct real food texture. NO CHEESE whatsoever on this patty. No pink, no raw spots, no buns or vegetables.
+4) Lower half of the same soft sesame bun, same diameter, cut face up, crisp golden brown toasted face, tiny pores, honey caramel brown along sides, subtly butter-toasted. Bread by itself.
+Photographed in the exact same position at the same scale for each layer. Four objects one above the other, each about 88 percent of the image width, all centered. All seen DIRECTLY FROM THE FRONT, low almost perfectly horizontal camera about 6 degrees above, long telephoto 100 mm lens, no overhead view. All horizontal faces largely foreshortened. Crisp DSLR product photography using a warm diffused softbox from upper left and subtle backlight. Keep soft restrained natural sheen, NO loud shine, no bright white blown highlights or oil slick. Sharp food texture. Do not let the pieces touch or overlap. NO other ingredients, no floating sesame seeds, no plate, no tables, no shadows or lettering. This is four individually isolated pieces of real food, useful as transparent cutouts, no backgrounds, no grill marks on bread.
+
+Only the sauce, lettuce and tomato from the earlier generation below are used.
 
 Create a single VERTICAL portrait 2:3 cutout ingredient sheet with a transparent background for a documentary photograph of a real hamburger. Exactly SIX horizontal, separate rows, no other elements, the pieces do not touch. Professionally shot by a restaurant food photographer using a large diffuse window on the left and a white bounce; soft, low-contrast light, accurate texture, realistic handcrafted irregular edges. NO hot spots, no shiny or lacquered surfaces, no white reflections, absolutely no artificial gloss, no plastic or cartoon shapes, no CGI. Unretouched honest ingredients with slight imperfections. All six pieces from the SAME burger at the SAME size and shot from the exact same angle, camera almost horizontal at a shallow 5 degrees elevation, long 100 mm lens, everything sharp. Each piece is wide, centered, approximately 86% of image width, a realistic air gap above and below each piece. Each ingredient shown lying flat as on a burger.
 Row 1: the top half alone of a pale golden brown hand-baked sesame burger roll with a soft matte thin crust lightly dusted with flour, tiny wrinkles, scattered real white sesame seeds and a slightly darker lightly toasted top. Fluffy, flat cut bottom and natural rounded dome. NO egg wash, no glaze.

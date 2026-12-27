@@ -8,17 +8,18 @@ export function ease(x: number, from: number, to: number) {
   return u * u * (3 - 2 * u);
 }
 
-export const names = ["base", "beef", "tomato", "lettuce", "sauce", "bun"] as const;
+export const names = ["base", "beef", "cheddar", "tomato", "lettuce", "sauce", "bun"] as const;
 export type Piece = (typeof names)[number];
 
 const parts = {
   // Atlas crop, stacked and floating heights, size (burger widths), entrance and landing.
-  base: [35, 1260, 939, 248, 0.105, 0.105, 0.935, 0.228, 0, 0.65],
-  beef: [22, 1010, 974, 232, 0.256, 0.49, 1.022, 0.246, 0.62, 1.45],
-  tomato: [40, 850, 932, 155, 0.366, 0.8, 0.949, 0.125, 1.41, 2.21],
-  lettuce: [32, 609, 964, 214, 0.44, 1.1, 1.035, 0.187, 2.19, 3.04],
-  sauce: [34, 440, 945, 132, 0.501, 1.39, 0.911, 0.113, 0, 0],
-  bun: [26, 34, 961, 356, 0.685, 1.82, 0.975, 0.356, 5.94, 6.74],
+  base: [68, 1650, 890, 309, 0.103, 0.103, 0.94, 0.22, 0, 0.53],
+  beef: [73, 1320, 875, 299, 0.244, 0.438, 1.025, 0.225, 0.49, 1.24],
+  cheddar: [61, 1024, 894, 269, 0.309, 0.739, 1.003, 0.181, 1.3, 2.04],
+  tomato: [40, 850, 932, 155, 0.369, 0.977, 0.949, 0.125, 2.0, 2.75],
+  lettuce: [32, 609, 964, 214, 0.442, 1.212, 1.035, 0.187, 2.68, 3.48],
+  sauce: [34, 440, 945, 132, 0.503, 1.45, 0.911, 0.113, 0, 0],
+  bun: [72, 8, 881, 400, 0.693, 1.824, 0.98, 0.376, 5.94, 6.74],
 };
 export const textureRect = (id: Piece) => parts[id].slice(0, 4);
 
@@ -59,8 +60,8 @@ export function frameAt(t: number, w: number, h: number) {
   const layer = (id: Piece, i: number) => {
     const [, , , , resting, high, width, height, from, hit] = parts[id];
     const drop = hit ? fall(t, from, hit) : 0;
-    const fallTime = 10.61 + (i - 1) * 0.201;
-    const rising = i ? ease(t, 6.97 + (5 - i) * 0.074, 8.31 + (5 - i) * 0.067) : 0;
+    const fallTime = 10.4 + (i - 1) * 0.206;
+    const rising = i ? ease(t, 6.97 + (6 - i) * 0.074, 8.31 + (6 - i) * 0.067) : 0;
     const floating = rising * fall(t, fallTime - 0.59, fallTime);
     const pulse = Math.sin(t * 2.14 + i * 1.51);
     const air = floating * (high - resting + 0.018 * pulse);
@@ -83,6 +84,10 @@ export function frameAt(t: number, w: number, h: number) {
       roll: moving * (0.109 * Math.sin(i * 4.8) + 0.047 * pulse) + 0.035 * Math.sin(Math.PI * lift),
       pitch: moving * 0.15 * wave,
       yaw: (0.068 * Math.sin(0.82 * t) + moving * 0.13 * wave) * (1 - lift),
+      drape:
+        id === "cheddar"
+          ? ease(t, hit - 0.05, hit + 0.24) * (1 - rising + ease(t, fallTime - 0.04, fallTime + 0.16))
+          : 0,
       contact: 0,
     };
   };

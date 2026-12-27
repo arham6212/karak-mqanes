@@ -84,8 +84,8 @@ export default function BurgerStory({ basket, onClose, onViewBasket, onUnavailab
   }
 
   const layers = ar
-    ? ["خبز بالسمسم", "صلصة مقانيص", "خس طازج", "لحم وشيدر"]
-    : ["Sesame bun", "House sauce", "Crisp lettuce", "Beef & cheddar"];
+    ? ["خبز بالسمسم", "صلصة مقانيص", "خس طازج", "جبنة شيدر", "لحم مشوي"]
+    : ["Sesame bun", "House sauce", "Crisp lettuce", "Cheddar", "Grilled beef"];
   const name = ar ? item.nameAr : item.name;
   const viewLabel = ar ? "عرض السلة" : "View basket";
   return (

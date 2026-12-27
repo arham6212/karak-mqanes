@@ -40,11 +40,24 @@ for (const [w, h] of screens) {
       assert.ok(Math.abs(frame.lidY - last.lidY) < 0.02 * h);
       last = frame;
     }
-    assert.deepEqual([...entrances], ["base", "beef", "tomato", "lettuce", "sauce", "bun"]);
+    assert.deepEqual([...entrances], ["base", "beef", "cheddar", "tomato", "lettuce", "sauce", "bun"]);
+    const firstLanding = frameAt(1.29, w, h);
+    assert.deepEqual(
+      firstLanding.pieces.filter(visible).map((p) => p.id),
+      ["base", "beef"],
+    );
+    const secondLanding = frameAt(2.05, w, h);
+    assert.deepEqual(
+      secondLanding.pieces.filter(visible).map((p) => p.id),
+      ["base", "beef", "cheddar"],
+    );
+    assert.equal(frameAt(2.4, w, h).pieces[2].drape, 1);
+    assert.equal(reveal.pieces[2].drape, 0);
     assert.equal(last.lid, 1);
     assert.equal(last.x, last.boxX);
     assert.ok(last.y > last.lidY && last.y < last.boxY);
-    assert.ok(last.lidY - 0.58 * last.boxW < last.pieces[5].y - last.pieces[5].h / 2);
+    const top = last.pieces.at(-1);
+    assert.ok(last.lidY - 0.58 * last.boxW < top.y - top.h / 2);
 
     // Returning to the same time after the end must give the identical pose.
     assert.deepEqual(frameAt(revealTime, w, h), reveal);

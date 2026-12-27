@@ -115,7 +115,7 @@ function flecks(ctx: CanvasRenderingContext2D, f: Frame) {
     );
     ctx.fill();
   }
-  for (const event of [0.65, 1.45, 4.7, 6.74, 11.41]) {
+  for (const event of [0.53, 1.24, 4.7, 6.74, 11.43]) {
     const burst = event === 4.7;
     const time = (t - event) / (burst ? 1.72 : 0.94);
     if (time < 0 || time > 1) continue;
